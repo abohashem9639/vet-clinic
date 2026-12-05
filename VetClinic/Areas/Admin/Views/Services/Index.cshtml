@@ -1,61 +1,73 @@
 @model List<Service>
 @{
     ViewData["Title"] = "Hizmetler";
+    string? filter = ViewBag.Filter;
+    int total = ViewBag.TotalCount;
+    int active = ViewBag.ActiveCount;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Hizmetler</h1>
-    <a asp-action="Create" class="btn btn-success">+ Yeni Hizmet</a>
+<div class="title-row">
+    <div>
+        <h1>Hizmetler</h1>
+        <p class="sub">Üyelerin randevu alırken seçtiği işlemler. Süre, randevu çakışma kontrolünde kullanılır.</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Create" class="btn btn-primary">@Icons.Get("plus") Yeni hizmet</a>
+    </div>
 </div>
+
+<nav class="tabs" aria-label="Duruma göre süz">
+    <a asp-action="Index" aria-current="@(filter is null ? "page" : null)">Tümü<span class="n">@total</span></a>
+    <a asp-action="Index" asp-route-durum="aktif" aria-current="@(filter == "aktif" ? "page" : null)">Aktif<span class="n">@active</span></a>
+    <a asp-action="Index" asp-route-durum="pasif" aria-current="@(filter == "pasif" ? "page" : null)">Pasif<span class="n">@(total - active)</span></a>
+</nav>
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Henüz hizmet eklenmemiş.</div>
+    <div class="empty">
+        <span>@(filter == "pasif" ? "Pasif hizmet yok." : filter == "aktif" ? "Aktif hizmet yok." : "Henüz hizmet eklenmemiş.")</span>
+        @if (filter is null)
+        {
+            <a class="card-link" asp-action="Create">İlk hizmeti ekle</a>
+        }
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle bg-white shadow-sm">
-            <thead class="table-light">
-                <tr>
-                    <th>Hizmet</th>
-                    <th class="text-end">Süre</th>
-                    <th class="text-end">Ücret</th>
-                    <th>Durum</th>
-                    <th class="text-end">İşlemler</th>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th class="n">Süre</th>
+                <th class="n">Ücret</th>
+                <th><span class="visually-hidden">İşlemler</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr class="@(s.IsActive ? "" : "is-off")">
+                    <td class="cell-main">
+                        <a class="name" asp-action="Details" asp-route-id="@s.Id">@s.Name</a>
+                        @if (!s.IsActive)
+                        {
+                            <span class="pill" style="margin-left: 8px">Pasif</span>
+                        }
+                        @if (!string.IsNullOrEmpty(s.Description))
+                        {
+                            <span class="sub">@s.Description</span>
+                        }
+                    </td>
+                    <td class="n num cell-meta" data-label="Süre:">@s.DurationMinutes <span class="unit">dk</span></td>
+                    <td class="n num cell-key">@s.Price.ToTl()</td>
+                    <td class="cell-actions">
+                        <div class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@s.Id" aria-label="@s.Name hizmetini düzenle">Düzenle</a>
+                            <a class="danger" asp-action="Delete" asp-route-id="@s.Id" aria-label="@s.Name hizmetini sil">Sil</a>
+                        </div>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (var s in Model)
-                {
-                    <tr class="@(s.IsActive ? "" : "text-muted")">
-                        <td>
-                            <div class="fw-semibold">@s.Name</div>
-                            @if (!string.IsNullOrEmpty(s.Description))
-                            {
-                                <div class="small text-muted">@s.Description</div>
-                            }
-                        </td>
-                        <td class="text-end text-nowrap">@s.DurationMinutes dk</td>
-                        <td class="text-end text-nowrap">@s.Price.ToTl()</td>
-                        <td>
-                            @if (s.IsActive)
-                            {
-                                <span class="badge bg-success">Aktif</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Pasif</span>
-                            }
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                            <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+            }
+        </tbody>
+    </table>
 }

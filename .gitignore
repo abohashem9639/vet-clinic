@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 
+
+# Design tool working files
+.taste-skill/
+

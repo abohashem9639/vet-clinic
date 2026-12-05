@@ -1,0 +1,11 @@
+@model ServiceInput
+@* Formun yanında, üyenin randevu ekranında göreceği satırın canlı önizlemesi (site.js günceller). *@
+<aside class="preview" data-service-preview aria-live="polite">
+    <div class="label">Üyeler bu hizmeti böyle görür</div>
+    <div class="preview-card @(Model.IsActive ? "" : "is-off")">
+        <div class="p-name">@(string.IsNullOrWhiteSpace(Model.Name) ? "Hizmet adı" : Model.Name)</div>
+        <div class="p-meta">@(Model.DurationMinutes?.ToString() ?? "—") dk · @(Model.Price?.ToTl() ?? "— ₺")</div>
+        <div class="p-desc" @(string.IsNullOrWhiteSpace(Model.Description) ? "hidden" : "")>@Model.Description</div>
+    </div>
+    <div class="note">@(Model.IsActive ? "Aktif: üyeler randevu alırken bu hizmeti seçebilir." : "Pasif: yeni randevularda listelenmez, eski randevular korunur.")</div>
+</aside>

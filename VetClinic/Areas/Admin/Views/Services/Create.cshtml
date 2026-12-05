@@ -1,19 +1,25 @@
 @model ServiceInput
 @{
-    ViewData["Title"] = "Yeni Hizmet";
+    ViewData["Title"] = "Yeni hizmet";
 }
 
-<h1 class="h3 mb-4">Yeni Hizmet</h1>
-
-<div class="card shadow-sm" style="max-width: 720px">
-    <div class="card-body">
-        <form asp-action="Create" method="post">
-            <partial name="_ServiceForm" model="Model" />
-            <button type="submit" class="btn btn-success">Kaydet</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
-        </form>
-    </div>
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hizmetler</a> @Icons.Get("chevron-right") <span>Yeni hizmet</span>
+</nav>
+<div class="title-row">
+    <h1>Yeni hizmet</h1>
 </div>
+
+<form asp-action="Create" method="post" class="form-grid">
+    <div class="form-panel">
+        <partial name="_ServiceForm" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Hizmeti kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </div>
+    </div>
+    <partial name="_ServicePreview" model="Model" />
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

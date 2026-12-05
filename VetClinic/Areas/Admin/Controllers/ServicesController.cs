@@ -13,7 +13,22 @@ namespace VetClinic.Areas.Admin.Controllers;
 [Authorize(Roles = Roles.Admin)]
 public class ServicesController(IServiceManager services) : Controller
 {
-    public async Task<IActionResult> Index() => View(await services.GetAllAsync());
+    /// <param name="durum">"aktif", "pasif" ya da boş (tümü)</param>
+    public async Task<IActionResult> Index(string? durum)
+    {
+        var all = await services.GetAllAsync();
+        ViewBag.Filter = durum is "aktif" or "pasif" ? durum : null;
+        ViewBag.ActiveCount = all.Count(s => s.IsActive);
+        ViewBag.TotalCount = all.Count;
+
+        var shown = durum switch
+        {
+            "aktif" => all.Where(s => s.IsActive).ToList(),
+            "pasif" => all.Where(s => !s.IsActive).ToList(),
+            _ => all
+        };
+        return View(shown);
+    }
 
     public async Task<IActionResult> Details(int id)
     {

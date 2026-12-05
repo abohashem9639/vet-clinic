@@ -1,0 +1,201 @@
+/* =====================================================================
+   PatiCare — tasarım değişkenleri (design tokens) ve Bootstrap 5 teması
+   Bootstrap 5.3 kendi görünümünü --bs-* CSS değişkenlerinden okur.
+   Burada bu değişkenleri kliniğin renk ve yazı sistemine bağlıyoruz;
+   böylece Bootstrap'in grid, form ve yardımcı sınıfları aynen kullanılır.
+   ===================================================================== */
+
+:root {
+  /* Zemin ve yüzeyler: çerçeve adaçayı yeşili-gri, iş alanı beyaz kağıt */
+  --ground: #f2f5f3;      /* kenar çubuğu + üst çubuk (çerçeve) */
+  --surface: #ffffff;     /* sayfa kağıdı, kartlar, formlar */
+  --raised: #f4f6f5;      /* bir ton koyu yüzey (hover, kuyu) */
+  --active: #e6ebe8;      /* seçili menü satırı */
+
+  /* Çizgiler: üç adım */
+  --border: #e3e8e5;      /* kart ve kağıt kenarı */
+  --rule: #eef1ef;        /* tablo satır çizgisi */
+  --control: #c9d0cc;     /* form alanı kenarı */
+
+  /* Yazı: üç kademe, hepsi beyaz üzerinde en az 4.5:1 kontrast */
+  --text: #141917;
+  --muted: #59625d;
+  --faint: #67706b;
+
+  /* Tek vurgu rengi: çam yeşili. Yalnızca veride ve tek bir kontrolde. */
+  --accent: #1f6b55;
+  --accent-soft: #e3efe9;
+  --primary: #18201c;     /* ana buton: neredeyse siyah */
+  --primary-ink: #ffffff;
+
+  /* Durum renkleri: açık zemin + aynı tonun koyu yazısı */
+  --positive: #1e7b4f;
+  --negative: #b4232a;
+  --pill-positive-bg: #dcf5e6; --pill-positive-ink: #0b3a22;
+  --pill-negative-bg: #fdeceb; --pill-negative-ink: #7d1d21;
+  --pill-warning-bg: #fdf6e3; --pill-warning-ink: #81410c;
+  --pill-neutral-bg: #e9edeb; --pill-neutral-ink: #333b37;
+
+  /* Biçim */
+  --radius-sheet: 16px;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --sheet-inset: 8px;
+  --sidebar-width: 232px;
+  --topbar-height: 48px;
+  --gap: 24px;
+  --pad: 24px;
+  --card-pad: 20px;
+  --control-height: 36px;
+  --row-height: 48px;
+  --nav-row: 34px;
+
+  /* Yazı tipi: tek aile (IBM Plex Sans); kimlik numaraları için Plex Mono */
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --fs-title: 22px;
+  --fs-section: 16px;
+  --fs-kpi: 28px;
+  --fs-body: 14px;
+  --fs-small: 13px;
+
+  /* Hareket: yalnızca geri bildirim (hover, basma, odak) */
+  --t-hover: 120ms;
+  --t-press: 90ms;
+  --t-ui: 200ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* ---------- Bootstrap değişkenlerini bu sisteme bağla ---------- */
+  --bs-body-font-family: var(--font);
+  --bs-body-font-size: var(--fs-body);
+  --bs-body-line-height: 1.45;
+  --bs-body-color: var(--text);
+  --bs-body-bg: var(--surface);
+  --bs-secondary-color: var(--muted);
+  --bs-tertiary-bg: var(--raised);
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--radius-control);
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius-lg: var(--radius-card);
+  --bs-link-color: var(--text);
+  --bs-link-color-rgb: 20, 25, 23;
+  --bs-link-hover-color: var(--accent);
+  --bs-link-hover-color-rgb: 31, 107, 85;
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-focus-ring-color: rgba(31, 107, 85, .25);
+  --bs-form-invalid-color: var(--negative);
+  --bs-form-invalid-border-color: var(--negative);
+  --bs-form-valid-border-color: var(--control);
+}
+
+/* ---------- temel ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { font-feature-settings: "kern"; -webkit-font-smoothing: antialiased; }
+.num, table, .kpi-value { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: .95em; }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent-soft); color: var(--text); }
+
+/* ---------- butonlar (Bootstrap .btn üzerine) ---------- */
+.btn {
+  --bs-btn-font-weight: 500;
+  --bs-btn-font-size: var(--fs-body);
+  --bs-btn-padding-x: 14px;
+  --bs-btn-padding-y: 0;
+  --bs-btn-border-radius: var(--radius-control);
+  --bs-btn-focus-box-shadow: 0 0 0 3px rgba(31, 107, 85, .25);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--control-height); line-height: 1;
+  transition: background-color var(--t-hover) ease, border-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-lg { --bs-btn-padding-x: 20px; --bs-btn-font-size: 16px; height: 44px; }
+.btn-sm { --bs-btn-padding-x: 10px; --bs-btn-font-size: 13px; height: 30px; }
+
+/* Ana eylem: neredeyse siyah dolgu (ekranda bir tane) */
+.btn-primary {
+  --bs-btn-color: var(--primary-ink); --bs-btn-bg: var(--primary); --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--primary-ink); --bs-btn-hover-bg: #2b3530; --bs-btn-hover-border-color: #2b3530;
+  --bs-btn-active-color: var(--primary-ink); --bs-btn-active-bg: #0d1210; --bs-btn-active-border-color: #0d1210;
+  --bs-btn-disabled-bg: #7c8580; --bs-btn-disabled-border-color: #7c8580; --bs-btn-disabled-color: #fff;
+}
+/* İkincil: beyaz, ince kenar */
+.btn-outline-secondary, .btn-secondary {
+  --bs-btn-color: var(--text); --bs-btn-bg: var(--surface); --bs-btn-border-color: var(--control);
+  --bs-btn-hover-color: var(--text); --bs-btn-hover-bg: var(--raised); --bs-btn-hover-border-color: #b6beb9;
+  --bs-btn-active-color: var(--text); --bs-btn-active-bg: var(--active); --bs-btn-active-border-color: #b6beb9;
+}
+/* Yıkıcı eylem: kırmızı yazı, kenarlı */
+.btn-outline-danger {
+  --bs-btn-color: var(--negative); --bs-btn-bg: var(--surface); --bs-btn-border-color: #e6c3c4;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--negative); --bs-btn-hover-border-color: var(--negative);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: #8f1b21; --bs-btn-active-border-color: #8f1b21;
+}
+.btn-danger {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--negative); --bs-btn-border-color: var(--negative);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #9a1d23; --bs-btn-hover-border-color: #9a1d23;
+  --bs-btn-active-bg: #7d171c; --bs-btn-active-border-color: #7d171c;
+}
+/* Metin butonu */
+.btn-link {
+  --bs-btn-color: var(--text); --bs-btn-hover-color: var(--accent); --bs-btn-active-color: var(--accent);
+  --bs-btn-padding-x: 0; text-decoration: none;
+}
+.btn-link:hover { text-decoration: underline; }
+
+/* ---------- formlar (Bootstrap .form-control üzerine) ---------- */
+.form-label { font-weight: 500; margin-bottom: 8px; color: var(--text); }
+.form-text { color: var(--muted); font-size: var(--fs-small); margin-top: 6px; }
+.form-control, .form-select {
+  min-height: 40px; padding: 8px 12px;
+  font-size: var(--fs-body);
+  border: 1px solid var(--control); border-radius: var(--radius-control);
+  background-color: var(--surface); color: var(--text);
+  transition: border-color var(--t-hover) ease, box-shadow var(--t-hover) ease;
+}
+.form-control::placeholder { color: var(--faint); }
+.form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 107, 85, .18); }
+textarea.form-control { min-height: 88px; }
+.form-check-input { width: 16px; height: 16px; margin-top: 3px; border-color: var(--control); }
+.form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.form-check-input:focus { box-shadow: 0 0 0 3px rgba(31, 107, 85, .2); border-color: var(--accent); }
+.form-check-label { color: var(--text); }
+
+/* Doğrulama hataları: jQuery Validation ve sunucu tarafı aynı görünür */
+.field-validation-error, .text-danger { color: var(--negative) !important; font-size: var(--fs-small); }
+.field-validation-error { display: block; margin-top: 6px; }
+.input-validation-error { border-color: var(--negative) !important; }
+.input-validation-error:focus { box-shadow: 0 0 0 3px rgba(180, 35, 42, .15) !important; }
+.validation-summary-valid { display: none; }
+
+/* Sayfa içi bildirim (TempData): ince kenarlı, gölgesiz */
+.notice {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; margin-bottom: var(--gap);
+  border: 1px solid; border-radius: var(--radius-card);
+  font-size: var(--fs-body);
+}
+.notice svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.notice .notice-close { margin-left: auto; border: 0; background: none; padding: 0 2px; color: inherit; opacity: .7; cursor: pointer; line-height: 1; font-size: 18px; }
+.notice .notice-close:hover { opacity: 1; }
+.notice.ok { background: var(--pill-positive-bg); border-color: #b7e3c9; color: var(--pill-positive-ink); }
+.notice.err { background: var(--pill-negative-bg); border-color: #f2c6c4; color: var(--pill-negative-ink); }
+.notice.err ul { margin: 0; padding-left: 18px; }
+
+/* Durum etiketi: açık ton, aynı tonun koyu yazısı */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 22px; padding: 0 8px; border-radius: 999px;
+  font-size: var(--fs-small); font-weight: 500; line-height: 1; white-space: nowrap;
+  background: var(--pill-neutral-bg); color: var(--pill-neutral-ink);
+}
+.pill.pos { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.pill.neg { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+.pill.warn { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}

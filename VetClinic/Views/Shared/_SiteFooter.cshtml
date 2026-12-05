@@ -1,0 +1,66 @@
+@model VetClinic.Services.ClinicSnapshot
+@{
+    // Kapanış işareti: haftanın yedi günü, her biri açık kaldığı saat kadar uzun bir kapsül.
+    double maxHours = Model.Week.Where(d => !d.IsClosed).Select(d => (d.Close - d.Open).TotalHours).DefaultIfEmpty(9).Max();
+}
+<footer class="site-footer" id="iletisim">
+    <div class="wrap">
+        <div class="week-mark" aria-label="Haftalık çalışma saatleri">
+            @foreach (var d in Model.Week)
+            {
+                var hours = d.IsClosed ? 0 : (d.Close - d.Open).TotalHours;
+                var h = d.IsClosed ? 12 : 34 + hours / maxHours * 66;
+                <div class="wm-day @(d.IsToday ? "is-today" : "") @(d.IsClosed ? "is-closed" : "")">
+                    <span class="wm-cap" style="height: @h.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                    <span class="wm-label"><strong>@d.ShortName</strong> <span>@d.Text</span></span>
+                </div>
+            }
+        </div>
+
+        <div class="foot-grid">
+            <nav class="foot-col" aria-label="Sayfa">
+                <h2>Sayfa</h2>
+                <a href="/#hizmetler">Hizmetler ve ücretler</a>
+                <a href="/#nasil">Randevu nasıl alınır</a>
+                <a href="/#takip">Takip edilenler</a>
+                <a href="/#saatler">Saatler ve adres</a>
+            </nav>
+            <nav class="foot-col" aria-label="Hesap">
+                <h2>Hesap</h2>
+                <a asp-area="" asp-controller="Account" asp-action="Register">Üye ol</a>
+                <a asp-area="" asp-controller="Account" asp-action="Login">Giriş yap</a>
+            </nav>
+            <div class="foot-col foot-contact">
+                <h2>@Model.Name</h2>
+                <p>@(Model.Address ?? "Serdivan, Sakarya")</p>
+                @if (!string.IsNullOrEmpty(Model.Phone))
+                {
+                    <p><a href="tel:@Model.Phone.Replace(" ", "")">@Model.Phone</a></p>
+                }
+            </div>
+        </div>
+
+        <p class="credits">
+            Görseller:
+            <a href="https://commons.wikimedia.org/wiki/File:Stethoscope_examination_of_a_white_dog_in_Newark,_New_Jersey.jpg">stetoskopla muayene</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:Syringe-based_care_of_a_small_brown_dog_in_Newark,_New_Jersey.jpg">şırınga ile bakım</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:Facial_examination_of_a_small_dog_resting_in_a_padded_bed_in_Newark,_New_Jersey.jpg">ağız ve yüz muayenesi</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:Small_dog_watching_a_hand-held_treat_at_a_veterinary_clinic_in_Newark,_New_Jersey.jpg">muayene masasında köpek</a>
+            (Veterinarian Pet Alliance, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>);
+            <a href="https://commons.wikimedia.org/wiki/File:Pacific_Partnership_2022_veterinarians_operate_at_Solomon_Islands_Ministry_of_Agriculture_and_Livestock_(7408310).jpg">ameliyat hazırlığı</a> (U.S. Navy, Brandie Nuzzi, kamu malı);
+            <a href="https://commons.wikimedia.org/wiki/File:Grooming_Poodle.jpg">kaniş tıraşı</a> (daveynin, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>);
+            <a href="https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg">mavi gözlü kedi</a> (AdinaVoicu, CC0);
+            <a href="https://commons.wikimedia.org/wiki/File:Pravaz_syringe_Wellcome_L0033875.jpg">Pravaz şırıngası gravürü</a> (Wellcome Collection, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>);
+            <a href="https://commons.wikimedia.org/w/index.php?curid=37786390">Serdivan, Sakarya</a> (Acar54, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+            Hepsi Wikimedia Commons üzerinden.
+        </p>
+
+        <div class="foot-last">
+            <span>© 2026 PatiCare · Web Programlama proje ödevi, Sakarya Üniversitesi</span>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn-capsule small" asp-area="" asp-controller="Account" asp-action="Register">Üye ol</a>
+            }
+        </div>
+    </div>
+</footer>

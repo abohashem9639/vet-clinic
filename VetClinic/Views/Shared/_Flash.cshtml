@@ -1,0 +1,17 @@
+@* İşlem sonrası bildirim (TempData). Her iki düzen de kullanır. *@
+@if (TempData["Success"] is string success)
+{
+    <div class="notice ok" role="status">
+        @Icons.Get("check")
+        <span>@success</span>
+        <button type="button" class="notice-close" data-dismiss-notice aria-label="Bildirimi kapat">&times;</button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="notice err" role="alert">
+        @Icons.Get("alert")
+        <span>@error</span>
+        <button type="button" class="notice-close" data-dismiss-notice aria-label="Bildirimi kapat">&times;</button>
+    </div>
+}

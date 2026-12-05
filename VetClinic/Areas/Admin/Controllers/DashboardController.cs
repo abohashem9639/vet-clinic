@@ -9,5 +9,5 @@ namespace VetClinic.Areas.Admin.Controllers;
 [Authorize(Roles = Roles.Admin)]
 public class DashboardController(IReportManager reports) : Controller
 {
-    public async Task<IActionResult> Index() => View(await reports.GetDashboardStatsAsync());
+    public async Task<IActionResult> Index() => View(await reports.GetAdminDashboardAsync());
 }

@@ -1,0 +1,94 @@
+@inject UserManager<ApplicationUser> UserManager
+@inject VetClinic.Services.IClinicManager ClinicManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var clinic = await ClinicManager.GetSnapshotAsync();
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? Current(string a, string c) => area == a && controller == c ? "page" : null;
+
+    var roleLabel = User.IsInRole(Roles.Admin) ? "Yönetici"
+                  : User.IsInRole(Roles.Veterinarian) ? "Veteriner hekim"
+                  : "Üye";
+    var initials = user is null ? "?" :
+        $"{user.FirstName.FirstOrDefault()}{user.LastName.FirstOrDefault()}".ToUpper(new System.Globalization.CultureInfo("tr-TR"));
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · PatiCare</title>
+    <link rel="preload" href="~/fonts/ibmplexsans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+<div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Panel menüsü">
+        <button type="button" class="icon-btn menu-close" data-menu-close aria-label="Menüyü kapat">@Icons.Get("close")</button>
+
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+            @Icons.Mark()
+            <span class="brand-name">PatiCare</span>
+        </a>
+        <div class="scope">Serdivan kliniği</div>
+
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="nav-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@Current("Admin", "Dashboard")">
+                @Icons.Get("overview") Genel bakış
+            </a>
+
+            <div class="nav-group">Klinik</div>
+            <a class="nav-item" asp-area="Admin" asp-controller="Services" asp-action="Index" aria-current="@Current("Admin", "Services")">
+                @Icons.Get("stethoscope") Hizmetler
+            </a>
+        }
+
+        <div class="nav-group">Hesap</div>
+        <a class="nav-item" asp-area="" asp-controller="Home" asp-action="Index">
+            @Icons.Get("site") Klinik sitesi
+        </a>
+
+        <div class="sidebar-foot">
+            <div class="user-row">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="who">
+                    <strong>@user?.FullName</strong>
+                    <span>@roleLabel</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="topbar">
+        <button type="button" class="icon-btn menu-toggle" data-menu-open aria-controls="sidebar" aria-expanded="false" aria-label="Menüyü aç">@Icons.Get("menu")</button>
+        <a class="brand-inline" asp-area="" asp-controller="Home" asp-action="Index" aria-label="PatiCare">@Icons.Mark() <span class="brand-text">PatiCare</span></a>
+
+        <div class="today">
+            <span class="open-dot @(clinic.IsOpenNow ? "is-open" : "")" aria-hidden="true"></span>
+            <span><strong class="hide-sm">@clinic.TodayText</strong><span class="hide-sm"> · </span>@clinic.StatusText</span>
+        </div>
+
+        <span class="spacer"></span>
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-link" aria-label="Çıkış">@Icons.Get("logout") <span>Çıkış</span></button>
+        </form>
+    </header>
+
+    <main class="sheet" id="main">
+        <div class="sheet-inner">
+            <partial name="_Flash" />
+            @RenderBody()
+        </div>
+    </main>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,43 +1,255 @@
-﻿@{
-    ViewData["Title"] = "Ana Sayfa";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "";
+    ViewData["Dark"] = true;
+    var c = Model.Clinic;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string F(double v) => v.ToString("0.##", inv);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+
+    // Hizmet adına göre fotoğraf (yeni eklenen hizmetler varsayılan fotoğrafı alır)
+    (string Src, string Alt) Photo(string name)
+    {
+        var n = name.ToLower(new System.Globalization.CultureInfo("tr-TR"));
+        if (n.Contains("aşı")) return ("syringe-based-care-of-a-small-brown.jpg", "Veteriner hekim kucakta tutulan kahverengi bir yavru köpeğe şırıngayla uygulama yapıyor");
+        if (n.Contains("kısır") || n.Contains("ameliyat")) return ("pacific-partnership-2022-veterinarians-operate-at-solomon.jpg", "Veteriner ekibi bir yavru köpeği ameliyata hazırlıyor");
+        if (n.Contains("diş")) return ("facial-examination-of-a-small-dog-resting.jpg", "Hekim yatağında uzanan küçük bir köpeğin ağzını ve dişlerini inceliyor");
+        if (n.Contains("tıraş") || n.Contains("bakım")) return ("grooming-poodle.jpg", "Masada tıraş edilen açık kahverengi bir kaniş");
+        if (n.Contains("muayene")) return ("stethoscope-examination-of-a-white-dog-in.jpg", "Veteriner hekim muayene masasındaki beyaz bir buldoğu stetoskopla dinliyor");
+        return ("small-dog-watching-a-hand-held-treat.jpg", "Muayene masasında ödül mamasına bakan küçük beyaz bir köpek");
+    }
+
+    // "Talep → onay → takvim" şeması: aynı kapsül biçiminden 140 adet.
+    // Sol: dağınık talepler, orta: hekimin gününe sıkışan şerit, sağ: düzenli takvim satırları.
+    var rnd = new Random(1736);
+    var caps = new List<(double X, double Y, string Tone, int I)>();
+    for (int i = 0; i < 50; i++)
+        caps.Add((rnd.NextDouble() * 250 + 8, rnd.NextDouble() * 170 + 14, i % 3 == 0 ? "t1" : "t2", caps.Count));
+    for (int i = 0; i < 45; i++)
+        caps.Add((318 + (i / 3) * 17.5, 84 + (i % 3) * 11, "t3", caps.Count));
+    for (int i = 0; i < 45; i++)
+        caps.Add((640 + (i % 9) * 28, 30 + (i / 9) * 32, "t4", caps.Count));
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 border">
-    <h1 class="display-6 fw-bold text-success">PatiCare Veteriner Kliniği</h1>
-    <p class="lead mb-4">
-        Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın;
-        aşı takvimini ve muayene geçmişini tek yerden takip edin.
-    </p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg me-2">Hemen Üye Ol</a>
-        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success btn-lg">Giriş Yap</a>
-    }
-</div>
+@* ============ 1. Açılış: koyu zemin, ad, tek cümle, dosya kulakçıkları ============ *@
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <h1 id="hero-title" class="hero-title" data-reveal>PatiCare</h1>
+        <p class="hero-lede" data-reveal>
+            Serdivan'da bir veteriner kliniği. Randevuyu internetten isteyin, ücreti önceden görün, aşı gününü kaçırmayın.
+        </p>
+    </div>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">📅 Online Randevu</h2>
-                <p class="card-text">Hizmeti ve hekimi seçin; sistem yalnızca uygun saatleri göstersin.</p>
+    <nav class="folders" aria-label="Bölümler">
+        <a class="folder f4" href="#saatler"><span class="tab">Saatler ve adres</span></a>
+        <a class="folder f3" href="#takip"><span class="tab">Takip edilenler</span></a>
+        <a class="folder f2" href="#nasil"><span class="tab">Randevu nasıl alınır</span></a>
+        <div class="folder f1">
+            <a class="tab" href="#hizmetler">Hizmetler ve ücretler</a>
+            <div class="folder-body">
+                @if (signedIn)
+                {
+                    <a class="btn-capsule" href="#hizmetler">Hizmetleri gör @Icons.Get("arrow-right")</a>
+                }
+                else
+                {
+                    <a class="btn-capsule" asp-controller="Account" asp-action="Register">Randevu için üye olun @Icons.Get("arrow-right")</a>
+                }
+                <span class="folder-note">Üyelik ücretsiz · @Model.Services.Count hizmet, ücretleriyle</span>
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">💉 Aşı Takibi</h2>
-                <p class="card-text">Yapılan aşıları ve yaklaşan dozları kaçırmayın.</p>
+    </nav>
+</section>
+
+@* ============ 2. Hizmetler ve ücretler: liste + sabit önizleme çerçevesi ============ *@
+<section class="band band-white" id="hizmetler" aria-labelledby="services-title">
+    <div class="wrap">
+        <div class="sec-head" data-reveal>
+            <h2 id="services-title">Hizmetler ve ücretler</h2>
+            <span class="count">@Model.Services.Count hizmet</span>
+        </div>
+
+        @if (Model.Services.Count == 0)
+        {
+            <p class="lede">Hizmet listesi hazırlanıyor.</p>
+        }
+        else
+        {
+            var first = Photo(Model.Services[0].Name);
+            <div class="menu" data-preview-list>
+                <ul class="menu-list">
+                    @for (var i = 0; i < Model.Services.Count; i++)
+                    {
+                        var s = Model.Services[i];
+                        var p = Photo(s.Name);
+                        <li class="menu-item @(i == 0 ? "is-current" : "")" data-img="/img/site/@p.Src" data-alt="@p.Alt" tabindex="0" data-reveal>
+                            <img class="menu-thumb" src="~/img/site/@p.Src" alt="" width="88" height="48" loading="lazy" decoding="async" />
+                            <div class="menu-text">
+                                <div class="menu-line">
+                                    <h3>@s.Name</h3>
+                                    <span class="price num">@s.Price.ToTl()</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(s.Description))
+                                {
+                                    <p>@s.Description</p>
+                                }
+                                <span class="dur num">@s.DurationMinutes dakika</span>
+                            </div>
+                        </li>
+                    }
+                </ul>
+                <figure class="menu-frame" aria-hidden="true">
+                    <img class="mf-a is-on" src="~/img/site/@first.Src" alt="" width="640" height="853" />
+                    <img class="mf-b" src="~/img/site/@first.Src" alt="" width="640" height="853" />
+                </figure>
             </div>
+        }
+    </div>
+</section>
+
+@* ============ 3. Randevu nasıl alınır: kapsüllerden şema ============ *@
+<section class="band band-mint" id="nasil" aria-labelledby="how-title">
+    <div class="wrap">
+        <div class="how-head" data-reveal>
+            <h2 id="how-title">Randevu nasıl alınır</h2>
+            <p>Saati siz seçersiniz, çakışmayı sistem önler. Hekim talebi gördüğünde onaylar ya da gerekçesini yazarak reddeder.</p>
+        </div>
+
+        <div class="how-body">
+
+        <svg class="how-diagram wide" viewBox="0 0 900 200" role="img" aria-label="Dağınık talepler hekimin gününde sıraya girer ve düzenli takvim satırlarına dönüşür" data-reveal>
+            @foreach (var k in caps)
+            {
+                <rect class="cap @k.Tone" x="@F(k.X)" y="@F(k.Y)" width="16" height="7" rx="3.5" style="--i: @k.I" />
+            }
+        </svg>
+        <svg class="how-diagram tall" viewBox="0 0 200 900" role="img" aria-label="Dağınık talepler hekimin gününde sıraya girer ve düzenli takvim satırlarına dönüşür" data-reveal>
+            @foreach (var k in caps)
+            {
+                <rect class="cap @k.Tone" x="@F(k.Y)" y="@F(k.X)" width="7" height="16" rx="3.5" style="--i: @k.I" />
+            }
+        </svg>
+
+        <ol class="how-steps">
+            <li data-reveal><h3>Talep</h3><p>Hizmeti, hekimi ve boş bir saati seçersiniz. Yalnızca hekimin çalıştığı saatler listelenir.</p></li>
+            <li data-reveal><h3>Onay</h3><p>Talep hekime düşer. Aynı saate ikinci randevu verilemez; çakışan talep baştan reddedilir.</p></li>
+            <li data-reveal><h3>Takvim</h3><p>Onaylanan randevu panelinizde görünür. Muayene notu ve aşı kaydı hayvanın kartına eklenir.</p></li>
+        </ol>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">🤖 Yapay Zekâ Asistanı</h2>
-                <p class="card-text">MCP desteği sayesinde asistanınıza "Pamuk'un bir sonraki aşısı ne zaman?" diye sorun.</p>
-            </div>
+</section>
+
+@* ============ 4. Takip edilenler: renk karoları üzerinde örnekler ============ *@
+<section class="band band-pine" id="takip" aria-labelledby="track-title">
+    <div class="wrap track">
+        <div class="track-head" data-reveal>
+            <h2 id="track-title">Bir hayvan, bir kart</h2>
+            <p>Aşılar, muayeneler ve randevular aynı kartta durur. Kart yalnızca sahibine ve hekimine açıktır.</p>
+        </div>
+        <div class="tiles">
+            <figure class="tile wide paper" data-reveal>
+                <div class="tile-face"><img src="~/img/site/pravaz-syringe.jpg" alt="Hayvan aşısı için kullanılan Pravaz şırıngasını gösteren eski bir gravür" width="1280" height="953" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Aşı takvimi</strong><span>Sonraki doz tarihi yaklaştığında panelde öne çıkar.</span></figcaption>
+            </figure>
+            <figure class="tile" data-reveal>
+                <div class="tile-face"><img src="~/img/site/tabby-cat-with-blue-eyes-3336579.jpg" alt="Mavi gözlü tekir bir kedinin yakın portresi" width="1280" height="1538" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Hayvan profili</strong><span>Tür, ırk, doğum tarihi, kilo ve fotoğraf.</span></figcaption>
+            </figure>
+            <figure class="tile" data-reveal>
+                <div class="tile-face"><img src="~/img/site/facial-examination-of-a-small-dog-resting.jpg" alt="Hekim küçük bir köpeğin ağzını inceliyor" width="1280" height="1707" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Muayene notları</strong><span>Hekimin notu randevunun altında saklanır.</span></figcaption>
+            </figure>
+            <figure class="tile" data-reveal>
+                <div class="tile-face"><img src="~/img/site/small-dog-watching-a-hand-held-treat.jpg" alt="Muayene masasında ödül mamasına bakan küçük köpek" width="1280" height="1707" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Randevu durumu</strong><span>Bekliyor, onaylandı, reddedildi ya da tamamlandı.</span></figcaption>
+            </figure>
+            <figure class="tile" data-reveal>
+                <div class="tile-face"><img src="~/img/site/stethoscope-examination-of-a-white-dog-in.jpg" alt="Hekim beyaz bir köpeği stetoskopla dinliyor" width="1280" height="1707" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Asistanla sorgu</strong><span>Kendi kayıtlarınızı bir yapay zekâ asistanına MCP ile sorabilirsiniz.</span></figcaption>
+            </figure>
         </div>
     </div>
-</div>
+</section>
+
+@* ============ 5. Saatler ve adres + kesilip alınacak üyelik kuponu ============ *@
+<section class="band band-sage" id="saatler" aria-labelledby="hours-title">
+    <div class="wrap">
+        <div class="hours" data-reveal>
+            <div class="hours-text">
+                <h2 id="hours-title">Saatler ve adres</h2>
+                <p class="now-line"><span class="open-dot @(c.IsOpenNow ? "is-open" : "")" aria-hidden="true"></span> Bugün @c.TodayText · @c.StatusText</p>
+                <p class="addr">@Icons.Get("pin") @(c.Address ?? "Serdivan, Sakarya")</p>
+                @if (!string.IsNullOrEmpty(c.Phone))
+                {
+                    <p class="addr">@Icons.Get("phone") <a href="tel:@c.Phone.Replace(" ", "")">@c.Phone</a></p>
+                }
+                <img class="place" src="~/img/site/serdivan-sakarya.jpg" alt="Yüksekten görülen Serdivan: kırmızı çatılı evler ve arkada dağlar" width="1280" height="857" loading="lazy" decoding="async" />
+            </div>
+            <ul class="hours-week" aria-label="Haftalık çalışma saatleri">
+                @{
+                    var now = TimeOnly.FromDateTime(DateTime.Now);
+                    double P(TimeOnly t) => (t.Hour * 60 + t.Minute - 7 * 60) / (14.0 * 60) * 100;   // eksen 07:00–21:00
+                }
+                @foreach (var d in c.Week)
+                {
+                    <li class="hw-row @(d.IsToday ? "is-today" : "") @(d.IsClosed ? "is-closed" : "")">
+                        <span class="hw-day">@d.Name</span>
+                        <span class="hw-track">
+                            @if (!d.IsClosed)
+                            {
+                                <span class="hw-open" style="left: @F(P(d.Open))%; right: @F(100 - P(d.Close))%"></span>
+                            }
+                            @if (d.IsToday && now.Hour >= 7 && now.Hour < 21)
+                            {
+                                <span class="hw-now" style="left: @F(P(now))%"><span class="visually-hidden">Şu an @now.ToString("HH:mm")</span></span>
+                            }
+                        </span>
+                        <span class="hw-hours num">@d.Text</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        @if (signedIn)
+        {
+            <div class="coupon is-member" data-reveal>
+                <div class="coupon-left">
+                    <h2>Üyeliğiniz hazır</h2>
+                    <p>Randevu ve evcil hayvan ekranları bir sonraki sürümde panelinize eklenecek.</p>
+                </div>
+                <div class="coupon-right">
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <a class="coupon-submit" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneline git</a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <form class="coupon" asp-controller="Account" asp-action="Register" method="post" data-reveal>
+                <div class="coupon-left">
+                    <h2>Randevu için önce üye olun</h2>
+                    <p>Üyelik ücretsizdir. Hayvanınızı ekledikten sonra randevu talebi gönderebilirsiniz.</p>
+                </div>
+                <div class="coupon-right">
+                    <div class="coupon-pair">
+                        <label class="visually-hidden" for="c-first">Ad</label>
+                        <input id="c-first" name="FirstName" placeholder="Ad" required maxlength="50" autocomplete="given-name" />
+                        <label class="visually-hidden" for="c-last">Soyad</label>
+                        <input id="c-last" name="LastName" placeholder="Soyad" required maxlength="50" autocomplete="family-name" />
+                    </div>
+                    <label class="visually-hidden" for="c-mail">E-posta</label>
+                    <input id="c-mail" name="Email" type="email" placeholder="E-posta" required autocomplete="email" />
+                    <div class="coupon-pair">
+                        <label class="visually-hidden" for="c-pass">Şifre</label>
+                        <input id="c-pass" name="Password" type="password" placeholder="Şifre" required minlength="3" autocomplete="new-password" />
+                        <label class="visually-hidden" for="c-pass2">Şifre tekrar</label>
+                        <input id="c-pass2" name="ConfirmPassword" type="password" placeholder="Şifre tekrar" required minlength="3" autocomplete="new-password" />
+                    </div>
+                    <button type="submit" class="coupon-submit">Üye ol</button>
+                </div>
+            </form>
+        }
+    </div>
+</section>

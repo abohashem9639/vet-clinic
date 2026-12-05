@@ -1,9 +1,12 @@
 @{
-    ViewData["Title"] = "Erişim Engellendi";
+    ViewData["Title"] = "Erişim yok";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-6 text-danger">Erişim Engellendi</h1>
-    <p class="lead">Bu sayfayı görüntüleme yetkiniz bulunmamaktadır.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Ana Sayfaya Dön</a>
-</div>
+<section class="plain">
+    <h1>Bu sayfa sizin hesabınıza kapalı</h1>
+    <p>Açmaya çalıştığınız sayfa başka bir rol için. Farklı bir hesapla giriş yapabilir ya da ana sayfaya dönebilirsiniz.</p>
+    <p style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 28px">
+        <a class="btn-capsule" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+        <a asp-controller="Account" asp-action="Login">Başka hesapla giriş yap</a>
+    </p>
+</section>

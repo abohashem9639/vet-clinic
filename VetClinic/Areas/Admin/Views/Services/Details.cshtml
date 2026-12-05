@@ -4,31 +4,43 @@
     int appointmentCount = ViewBag.AppointmentCount;
 }
 
-<h1 class="h3 mb-4">@Model.Name</h1>
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hizmetler</a> @Icons.Get("chevron-right") <span>@Model.Name</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>@Model.Name @if (!Model.IsActive) { <span class="pill" style="vertical-align: middle; margin-left: 6px">Pasif</span> }</h1>
+        <p class="sub num">@Model.DurationMinutes dakika · @Model.Price.ToTl()</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
 
-<div class="card shadow-sm" style="max-width: 720px">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-4">Açıklama</dt>
-            <dd class="col-sm-8">@(Model.Description ?? "—")</dd>
+<div class="grid">
+    <section class="panel span-8">
+        <dl class="facts">
+            <dt>Açıklama</dt>
+            <dd>@if (string.IsNullOrWhiteSpace(Model.Description)) { <span class="dash">—</span> } else { @Model.Description }</dd>
 
-            <dt class="col-sm-4">Süre</dt>
-            <dd class="col-sm-8">@Model.DurationMinutes dakika</dd>
+            <dt>Süre</dt>
+            <dd class="num">@Model.DurationMinutes dakika</dd>
 
-            <dt class="col-sm-4">Ücret</dt>
-            <dd class="col-sm-8">@Model.Price.ToTl()</dd>
+            <dt>Ücret</dt>
+            <dd class="num">@Model.Price.ToTl()</dd>
 
-            <dt class="col-sm-4">Durum</dt>
-            <dd class="col-sm-8">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
+            <dt>Durum</dt>
+            <dd>@(Model.IsActive ? "Aktif, yeni randevularda seçilebilir" : "Pasif, yeni randevularda listelenmez")</dd>
 
-            <dt class="col-sm-4">Toplam randevu</dt>
-            <dd class="col-sm-8">@appointmentCount</dd>
+            <dt>Toplam randevu</dt>
+            <dd class="num">@appointmentCount</dd>
 
-            <dt class="col-sm-4">Bu hizmeti veren hekimler</dt>
-            <dd class="col-sm-8">
+            <dt>Bu hizmeti veren hekimler</dt>
+            <dd>
                 @if (Model.Veterinarians.Count == 0)
                 {
-                    <span class="text-muted">Henüz atanmamış</span>
+                    <span class="dash">Henüz atanmamış</span>
                 }
                 else
                 {
@@ -36,9 +48,5 @@
                 }
             </dd>
         </dl>
-    </div>
-    <div class="card-footer bg-white">
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
-        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
-    </div>
+    </section>
 </div>

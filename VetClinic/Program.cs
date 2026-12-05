@@ -50,6 +50,7 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 // MVC, REST API ve MCP araçları aynı servisleri kullanır; iş kuralları yalnızca burada yazılır.
 builder.Services.AddScoped<IServiceManager, ServiceManager>();
 builder.Services.AddScoped<IReportManager, ReportManager>();
+builder.Services.AddScoped<IClinicManager, ClinicManager>();
 
 var app = builder.Build();
 

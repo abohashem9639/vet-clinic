@@ -1,14 +1,17 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VetClinic.Models;
+using VetClinic.Models.ViewModels;
+using VetClinic.Services;
 
 namespace VetClinic.Controllers;
 
-public class HomeController : Controller
+public class HomeController(IServiceManager services, IClinicManager clinic) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var active = (await services.GetAllAsync()).Where(s => s.IsActive).ToList();
+        return View(new HomeViewModel(active, await clinic.GetSnapshotAsync()));
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

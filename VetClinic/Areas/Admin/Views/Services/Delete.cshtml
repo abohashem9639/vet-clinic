@@ -1,32 +1,40 @@
 @model Service
 @{
-    ViewData["Title"] = "Hizmeti Sil";
+    ViewData["Title"] = "Hizmeti sil";
     int appointmentCount = ViewBag.AppointmentCount;
 }
 
-<h1 class="h3 mb-4">Hizmeti Sil</h1>
-
-<div class="card shadow-sm border-danger" style="max-width: 720px">
-    <div class="card-body">
-        @if (appointmentCount > 0)
-        {
-            <div class="alert alert-warning">
-                Bu hizmete ait <strong>@appointmentCount</strong> randevu bulunduğu için silinemez.
-                Yeni randevu alınmasını engellemek için hizmeti <strong>pasif</strong> yapabilirsiniz.
-            </div>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Pasif Yap / Düzenle</a>
-            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
-        }
-        else
-        {
-            <p class="lead">
-                <strong>@Model.Name</strong> (@Model.DurationMinutes dk, @Model.Price.ToTl()) hizmetini silmek istediğinize emin misiniz?
-            </p>
-            <p class="text-muted small">Bu işlem geri alınamaz.</p>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                <button type="submit" class="btn btn-danger">Evet, Sil</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
-            </form>
-        }
-    </div>
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hizmetler</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a> @Icons.Get("chevron-right") <span>Sil</span>
+</nav>
+<div class="title-row">
+    <h1>Hizmeti sil</h1>
 </div>
+
+@if (appointmentCount > 0)
+{
+    <section class="confirm">
+        <h2>“@Model.Name” silinemez</h2>
+        <p>
+            Bu hizmete bağlı <strong class="what num">@appointmentCount randevu</strong> var; silinirse geçmiş kayıtlar bozulur.
+            Yeni randevu alınmasını durdurmak için hizmeti pasif yapın.
+        </p>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle ve pasif yap</a>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </section>
+}
+else
+{
+    <section class="confirm">
+        <h2>“@Model.Name” silinsin mi?</h2>
+        <p>
+            <span class="what num">@Model.DurationMinutes dk · @Model.Price.ToTl()</span> olan bu hizmet listeden kalıcı olarak kaldırılır.
+            Bağlı randevusu yok. Bu işlem geri alınamaz.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Hizmeti sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </section>
+}

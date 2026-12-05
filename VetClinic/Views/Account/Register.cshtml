@@ -1,65 +1,64 @@
 @model RegisterViewModel
 @{
-    ViewData["Title"] = "Üye Ol";
+    ViewData["Title"] = "Üye ol";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-1 text-center">Üye Ol</h1>
-                <p class="text-muted text-center small mb-4">Evcil hayvanlarınızı kaydedin, online randevu alın.</p>
+<div class="auth">
+    <div class="auth-form">
+        <div class="inner">
+            <h1>Üye ol</h1>
+            <p class="intro">Üyelik ücretsizdir. Hayvanlarınızı ekledikten sonra randevu talebi gönderebilir, aşı takvimini takip edebilirsiniz.</p>
 
-                <form asp-action="Register" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <form asp-action="Register" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
 
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="FirstName" class="form-label"></label>
-                            <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
-                            <span asp-validation-for="FirstName" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="LastName" class="form-label"></label>
-                            <input asp-for="LastName" class="form-control" autocomplete="family-name" />
-                            <span asp-validation-for="LastName" class="text-danger small"></span>
-                        </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="FirstName"></span>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="email" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    <div class="col-sm-6">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="LastName"></span>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label asp-for="PhoneNumber" class="form-label"></label>
-                        <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
-                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label">Telefon <span class="text-body-secondary fw-normal">(isteğe bağlı)</span></label>
+                    <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                    <span asp-validation-for="PhoneNumber"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password"></span>
                     </div>
-
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="Password" class="form-label"></label>
-                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                            <span asp-validation-for="Password" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="ConfirmPassword" class="form-label"></label>
-                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                        </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword"></span>
                     </div>
+                </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
-                </form>
+                <button type="submit" class="btn-capsule">Üye ol</button>
+            </form>
 
-                <p class="text-center mt-3 mb-0 small">
-                    Zaten üye misiniz? <a asp-action="Login">Giriş yapın</a>
-                </p>
-            </div>
+            <p class="switch">Zaten üye misiniz? <a asp-action="Login">Giriş yapın</a></p>
         </div>
     </div>
+    <figure class="auth-side">
+        <img src="~/img/site/tabby-cat-with-blue-eyes-3336579.jpg" alt="Mavi gözlü tekir bir kedinin yakın portresi" width="1280" height="1538" />
+    </figure>
 </div>
 
 @section Scripts {

@@ -1,32 +1,150 @@
-@model DashboardStats
+@model AdminDashboard
 @{
-    ViewData["Title"] = "Yönetim Paneli";
-    var cards = new (string Label, int Value, string Icon, string Color)[]
-    {
-        ("Bekleyen Randevu", Model.PendingAppointmentCount, "⏳", "warning"),
-        ("Bugünkü Randevu", Model.TodayAppointmentCount, "📅", "primary"),
-        ("Üye", Model.MemberCount, "👤", "success"),
-        ("Evcil Hayvan", Model.PetCount, "🐾", "success"),
-        ("Aktif Veteriner", Model.VeterinarianCount, "👩‍⚕️", "info"),
-        ("Aktif Hizmet", Model.ActiveServiceCount, "🩺", "info")
-    };
+    ViewData["Title"] = "Genel bakış";
+    var s = Model.Stats;
+    var c = Model.Clinic;
+
+    // Haftalık şerit ekseni: en erken açılıştan en geç kapanışa, çift saatlere yuvarlanır
+    var openDays = c.Week.Where(d => !d.IsClosed).ToList();
+    int axisStart = openDays.Count == 0 ? 8 : Math.Max(0, (openDays.Min(d => d.Open.Hour) - 1) / 2 * 2);
+    int axisEnd = openDays.Count == 0 ? 20 : Math.Min(24, (openDays.Max(d => d.Close.Hour + (d.Close.Minute > 0 ? 1 : 0)) + 2) / 2 * 2);
+    double span = (axisEnd - axisStart) * 60.0;
+    double P(TimeOnly t) => (t.Hour * 60 + t.Minute - axisStart * 60) / span * 100;
+    string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var now = TimeOnly.FromDateTime(DateTime.Now);
+    bool nowInAxis = now.Hour >= axisStart && now.Hour < axisEnd;
+    var ticks = Enumerable.Range(0, (axisEnd - axisStart) / 4 + 1).Select(i => axisStart + i * 4).Where(h => h <= axisEnd).ToList();
+    if (ticks[^1] != axisEnd) ticks.Add(axisEnd);
 }
 
-<h1 class="h3 mb-4">Genel Bakış</h1>
+<div class="title-row">
+    <div>
+        <h1>Genel bakış</h1>
+        <p class="sub">Bugün karar bekleyen işler ve kliniğin haftası.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-outline-secondary" asp-controller="Services" asp-action="Create">@Icons.Get("plus") Yeni hizmet</a>
+    </div>
+</div>
 
-<div class="row g-3">
-    @foreach (var card in cards)
-    {
-        <div class="col-sm-6 col-xl-4">
-            <div class="card shadow-sm border-start border-4 border-@card.Color h-100">
-                <div class="card-body d-flex align-items-center">
-                    <span class="fs-2 me-3" aria-hidden="true">@card.Icon</span>
-                    <div>
-                        <div class="text-muted small">@card.Label</div>
-                        <div class="fs-3 fw-bold">@card.Value</div>
-                    </div>
-                </div>
-            </div>
+<section class="kpis" aria-label="Bugünün sayıları">
+    <div class="kpi">
+        <div class="kpi-label">Onay bekleyen randevu</div>
+        <div class="kpi-value @(s.PendingAppointmentCount > 0 ? "is-lead" : "")">@s.PendingAppointmentCount</div>
+        <div class="kpi-note">@(s.PendingAppointmentCount == 0 ? "Bekleyen talep yok" : "Hekim onayı bekliyor")</div>
+    </div>
+    <div class="kpi">
+        <div class="kpi-label">Bugünkü randevu</div>
+        <div class="kpi-value">@s.TodayAppointmentCount</div>
+        <div class="kpi-note">Onaylı ve bekleyen</div>
+    </div>
+    <div class="kpi">
+        <div class="kpi-label">7 gün içinde aşı zamanı</div>
+        <div class="kpi-value">@s.VaccinesDueThisWeekCount</div>
+        <div class="kpi-note">Sonraki doz tarihine göre</div>
+    </div>
+    <div class="kpi">
+        <div class="kpi-label">Kayıtlı hayvan</div>
+        <div class="kpi-value">@s.PetCount</div>
+        <div class="kpi-note">@s.MemberCount üye · @s.VeterinarianCount aktif hekim</div>
+    </div>
+</section>
+
+<div class="grid" style="margin-top: var(--gap)">
+    <section class="panel span-8" aria-labelledby="pending-title">
+        <div class="panel-head">
+            <h2 id="pending-title">Onay bekleyen randevular</h2>
+            <span class="meta">En yakın tarih önce</span>
         </div>
-    }
+
+        @if (Model.Pending.Count == 0)
+        {
+            <div class="empty">
+                <span>Onay bekleyen randevu yok. Üyeler randevu talep ettiğinde burada sıralanır.</span>
+            </div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr><th>Tarih</th><th>Hasta</th><th>Hizmet</th><th>Hekim</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Pending)
+                    {
+                        <tr>
+                            <td class="cell-key num">@a.StartTime.ToString("d MMM, HH:mm")</td>
+                            <td class="cell-main"><span class="name">@a.PetName</span><span class="sub">@a.OwnerName</span></td>
+                            <td class="cell-meta" data-label="Hizmet:">@a.ServiceName</td>
+                            <td class="cell-meta" data-label="Hekim:">@a.VeterinarianName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <div class="span-4 stack">
+        <section class="panel" aria-labelledby="hours-title">
+            <div class="panel-head">
+                <h2 id="hours-title">Çalışma saatleri</h2>
+                <span class="meta">@(c.IsOpenNow ? "Şu an açık" : "Şu an kapalı")</span>
+            </div>
+            <div class="week">
+                <div class="week-axis" aria-hidden="true">
+                    <span></span>
+                    <div class="ticks">
+                        @foreach (var h in ticks)
+                        {
+                            <span style="left: @F((h - axisStart) / (double)(axisEnd - axisStart) * 100)%">@h.ToString("00")</span>
+                        }
+                    </div>
+                    <span></span>
+                </div>
+                @foreach (var d in c.Week)
+                {
+                    <div class="week-row @(d.IsToday ? "is-today" : "") @(d.IsClosed ? "is-closed" : "")">
+                        <span class="day">@d.Name</span>
+                        <span class="track">
+                            @if (!d.IsClosed)
+                            {
+                                <span class="open" style="left: @F(P(d.Open))%; right: @F(100 - P(d.Close))%"></span>
+                            }
+                            @if (d.IsToday && nowInAxis)
+                            {
+                                <span class="now" style="left: @F(P(now))%" title="Şu an @now.ToString("HH:mm")"></span>
+                            }
+                        </span>
+                        <span class="hours">@d.Text</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="services-title">
+            <div class="panel-head">
+                <h2 id="services-title">Hizmetler</h2>
+                <a class="card-link" asp-controller="Services" asp-action="Index">Tümü @Icons.Get("chevron-right")</a>
+            </div>
+            @if (Model.Services.Count == 0)
+            {
+                <div class="empty"><span>Henüz hizmet yok.</span><a class="card-link" asp-controller="Services" asp-action="Create">Hizmet ekle</a></div>
+            }
+            else
+            {
+                <div class="rows">
+                    @foreach (var sv in Model.Services.Take(6))
+                    {
+                        <div class="row-item">
+                            <span class="grow">
+                                <a class="name" asp-controller="Services" asp-action="Details" asp-route-id="@sv.Id">@sv.Name</a>
+                                <span class="sub num">@sv.DurationMinutes dk@(sv.IsActive ? "" : " · pasif")</span>
+                            </span>
+                            <span class="end num">@sv.Price.ToTl()</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
 </div>
