@@ -1,0 +1,31 @@
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var roleLabel = User.IsInRole(Roles.Admin) ? "Admin"
+                      : User.IsInRole(Roles.Veterinarian) ? "Veteriner"
+                      : "Üye";
+
+        <li class="nav-item d-flex align-items-center me-2">
+            <span class="navbar-text text-white-50 small">
+                @user?.FullName <span class="badge bg-light text-success ms-1">@roleLabel</span>
+            </span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-light">Çıkış Yap</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-white" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        </li>
+        <li class="nav-item">
+            <a class="btn btn-sm btn-light text-success ms-sm-2 mt-1" asp-controller="Account" asp-action="Register">Üye Ol</a>
+        </li>
+    }
+</ul>

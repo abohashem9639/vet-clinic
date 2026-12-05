@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <h1 class="display-6 fw-bold text-success">PatiCare Veteriner Kliniği</h1>
+    <p class="lead mb-4">
+        Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın;
+        aşı takvimini ve muayene geçmişini tek yerden takip edin.
+    </p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg me-2">Hemen Üye Ol</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success btn-lg">Giriş Yap</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">📅 Online Randevu</h2>
+                <p class="card-text">Hizmeti ve hekimi seçin; sistem yalnızca uygun saatleri göstersin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">💉 Aşı Takibi</h2>
+                <p class="card-text">Yapılan aşıları ve yaklaşan dozları kaçırmayın.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">🤖 Yapay Zekâ Asistanı</h2>
+                <p class="card-text">MCP desteği sayesinde asistanınıza "Pamuk'un bir sonraki aşısı ne zaman?" diye sorun.</p>
+            </div>
+        </div>
+    </div>
+</div>
