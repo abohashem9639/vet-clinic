@@ -1,0 +1,32 @@
+@model Service
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    int appointmentCount = ViewBag.AppointmentCount;
+}
+
+<h1 class="h3 mb-4">Hizmeti Sil</h1>
+
+<div class="card shadow-sm border-danger" style="max-width: 720px">
+    <div class="card-body">
+        @if (appointmentCount > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hizmete ait <strong>@appointmentCount</strong> randevu bulunduğu için silinemez.
+                Yeni randevu alınmasını engellemek için hizmeti <strong>pasif</strong> yapabilirsiniz.
+            </div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Pasif Yap / Düzenle</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        }
+        else
+        {
+            <p class="lead">
+                <strong>@Model.Name</strong> (@Model.DurationMinutes dk, @Model.Price.ToTl()) hizmetini silmek istediğinize emin misiniz?
+            </p>
+            <p class="text-muted small">Bu işlem geri alınamaz.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

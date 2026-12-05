@@ -1,0 +1,25 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : "";
+}
+
+<div class="row">
+    <aside class="col-md-3 col-lg-2 mb-4">
+        <div class="list-group shadow-sm">
+            <div class="list-group-item bg-success text-white fw-semibold">Yönetim Paneli</div>
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+               class="list-group-item list-group-item-action @Active("Dashboard")">📊 Genel Bakış</a>
+            <a asp-area="Admin" asp-controller="Services" asp-action="Index"
+               class="list-group-item list-group-item-action @Active("Services")">🩺 Hizmetler</a>
+        </div>
+    </aside>
+
+    <section class="col-md-9 col-lg-10">
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

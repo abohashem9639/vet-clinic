@@ -1,0 +1,32 @@
+@model DashboardStats
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var cards = new (string Label, int Value, string Icon, string Color)[]
+    {
+        ("Bekleyen Randevu", Model.PendingAppointmentCount, "⏳", "warning"),
+        ("Bugünkü Randevu", Model.TodayAppointmentCount, "📅", "primary"),
+        ("Üye", Model.MemberCount, "👤", "success"),
+        ("Evcil Hayvan", Model.PetCount, "🐾", "success"),
+        ("Aktif Veteriner", Model.VeterinarianCount, "👩‍⚕️", "info"),
+        ("Aktif Hizmet", Model.ActiveServiceCount, "🩺", "info")
+    };
+}
+
+<h1 class="h3 mb-4">Genel Bakış</h1>
+
+<div class="row g-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <div class="card shadow-sm border-start border-4 border-@card.Color h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="fs-2 me-3" aria-hidden="true">@card.Icon</span>
+                    <div>
+                        <div class="text-muted small">@card.Label</div>
+                        <div class="fs-3 fw-bold">@card.Value</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

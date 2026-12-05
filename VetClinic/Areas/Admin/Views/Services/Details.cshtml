@@ -1,0 +1,44 @@
+@model Service
+@{
+    ViewData["Title"] = Model.Name;
+    int appointmentCount = ViewBag.AppointmentCount;
+}
+
+<h1 class="h3 mb-4">@Model.Name</h1>
+
+<div class="card shadow-sm" style="max-width: 720px">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Açıklama</dt>
+            <dd class="col-sm-8">@(Model.Description ?? "—")</dd>
+
+            <dt class="col-sm-4">Süre</dt>
+            <dd class="col-sm-8">@Model.DurationMinutes dakika</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Price.ToTl()</dd>
+
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
+
+            <dt class="col-sm-4">Toplam randevu</dt>
+            <dd class="col-sm-8">@appointmentCount</dd>
+
+            <dt class="col-sm-4">Bu hizmeti veren hekimler</dt>
+            <dd class="col-sm-8">
+                @if (Model.Veterinarians.Count == 0)
+                {
+                    <span class="text-muted">Henüz atanmamış</span>
+                }
+                else
+                {
+                    @string.Join(", ", Model.Veterinarians.Select(v => v.User.FullName))
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>

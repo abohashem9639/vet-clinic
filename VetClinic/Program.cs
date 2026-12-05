@@ -1,10 +1,13 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
+using VetClinic.Helpers;
 using VetClinic.Models.Entities;
+using VetClinic.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,10 +46,25 @@ builder.Services.AddControllersWithViews();
 builder.Services.Configure<WebEncoderOptions>(options =>
     options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
+// ---------- Uygulama servis katmanı ----------
+// MVC, REST API ve MCP araçları aynı servisleri kullanır; iş kuralları yalnızca burada yazılır.
+builder.Services.AddScoped<IServiceManager, ServiceManager>();
+builder.Services.AddScoped<IReportManager, ReportManager>();
+
 var app = builder.Build();
 
 // Veritabanını oluştur/güncelle ve başlangıç verilerini ekle
 await DbSeeder.SeedAsync(app.Services);
+
+// Türkçe kültür: tarih ve gün adları Türkçe görünür.
+// Ondalık ayırıcı nokta bırakılır; çünkü <input type="number"> ve jQuery Validation sayıları noktayla gönderir.
+var culture = AppCulture.Create();
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culture),
+    SupportedCultures = [culture],
+    SupportedUICultures = [culture]
+});
 
 if (!app.Environment.IsDevelopment())
 {
