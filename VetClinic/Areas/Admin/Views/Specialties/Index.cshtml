@@ -1,0 +1,65 @@
+@model SpecialtyInput
+@{
+    ViewData["Title"] = "Uzmanlık alanları";
+    List<SpecialtyRow> list = ViewBag.List;
+}
+
+<div class="title-row">
+    <div>
+        <h1>Uzmanlık alanları</h1>
+        <p class="sub">Hekim profillerinde seçilen alanlar. Üyeler hekim seçerken bu alanları görür.</p>
+    </div>
+</div>
+
+<div class="grid">
+    <section class="span-8">
+        <div class="toolbar"><span class="count">@list.Count uzmanlık</span></div>
+        @if (list.Count == 0)
+        {
+            <div class="empty"><span>Henüz uzmanlık alanı yok. Sağdaki formdan ilkini ekleyin.</span></div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Uzmanlık</th>
+                        <th class="n">Hekim</th>
+                        <th><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in list)
+                    {
+                        <tr>
+                            <td class="cell-main"><span class="name">@s.Name</span></td>
+                            <td class="n num cell-key">@(s.VeterinarianCount == 0 ? "—" : s.VeterinarianCount.ToString())</td>
+                            <td class="cell-actions">
+                                <div class="row-actions">
+                                    <a asp-action="Edit" asp-route-id="@s.Id" aria-label="@s.Name uzmanlığını düzenle">Düzenle</a>
+                                    <a class="danger" asp-action="Delete" asp-route-id="@s.Id" aria-label="@s.Name uzmanlığını sil">Sil</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="panel span-4" aria-labelledby="add-title">
+        <div class="panel-head"><h2 id="add-title">Yeni uzmanlık</h2></div>
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Örn. Kardiyoloji" autocomplete="off" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">@Icons.Get("plus") Ekle</button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

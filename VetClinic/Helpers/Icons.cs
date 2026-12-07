@@ -31,6 +31,7 @@ public static class Icons
         ["phone"] = "<path d=\"M6.5 3.5h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z\"/>",
         ["pin"] = "<path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>",
         ["arrow-right"] = "<path d=\"M5 12h14M13 6l6 6-6 6\"/>",
+        ["tag"] = "<path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.7 6.7a1.4 1.4 0 0 1-2 0z\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/>",
     };
 
     public static IHtmlContent Get(string name, string? cssClass = null)

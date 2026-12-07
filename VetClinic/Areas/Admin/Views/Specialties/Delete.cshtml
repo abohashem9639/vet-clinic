@@ -1,0 +1,36 @@
+@model Specialty
+@{
+    ViewData["Title"] = "Uzmanlığı sil";
+    var vetCount = Model.Veterinarians.Count;
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Uzmanlık alanları</a> @Icons.Get("chevron-right") <span>Sil</span>
+</nav>
+<div class="title-row">
+    <h1>Uzmanlığı sil</h1>
+</div>
+
+@if (vetCount > 0)
+{
+    <section class="confirm">
+        <h2>“@Model.Name” silinemez</h2>
+        <p>
+            Bu uzmanlık <strong class="what">@string.Join(", ", Model.Veterinarians.Select(v => v.User.FullName))</strong>
+            profilinde kayıtlı. Önce hekim profillerinden kaldırın ya da adını değiştirin.
+        </p>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Adını değiştir</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </section>
+}
+else
+{
+    <section class="confirm">
+        <h2>“@Model.Name” silinsin mi?</h2>
+        <p>Hiçbir hekime atanmamış. Listeden kalıcı olarak kaldırılır; bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Uzmanlığı sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </section>
+}

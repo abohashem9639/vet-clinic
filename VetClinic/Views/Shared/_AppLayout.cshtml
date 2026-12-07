@@ -46,6 +46,9 @@
             <a class="nav-item" asp-area="Admin" asp-controller="Services" asp-action="Index" aria-current="@Current("Admin", "Services")">
                 @Icons.Get("stethoscope") Hizmetler
             </a>
+            <a class="nav-item" asp-area="Admin" asp-controller="Specialties" asp-action="Index" aria-current="@Current("Admin", "Specialties")">
+                @Icons.Get("tag") Uzmanlık alanları
+            </a>
         }
 
         <div class="nav-group">Hesap</div>

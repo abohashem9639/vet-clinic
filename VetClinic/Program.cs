@@ -51,6 +51,7 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 builder.Services.AddScoped<IServiceManager, ServiceManager>();
 builder.Services.AddScoped<IReportManager, ReportManager>();
 builder.Services.AddScoped<IClinicManager, ClinicManager>();
+builder.Services.AddScoped<ISpecialtyManager, SpecialtyManager>();
 
 var app = builder.Build();
 

@@ -1,0 +1,28 @@
+@model SpecialtyInput
+@{
+    ViewData["Title"] = "Uzmanlığı düzenle";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Uzmanlık alanları</a> @Icons.Get("chevron-right") <span>Düzenle</span>
+</nav>
+<div class="title-row">
+    <h1>Uzmanlığı düzenle</h1>
+</div>
+
+<form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-panel">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="off" />
+        <div class="form-text">Yeni ad, bu uzmanlığa sahip tüm hekim profillerinde görünür.</div>
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
