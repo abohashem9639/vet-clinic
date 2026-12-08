@@ -1,0 +1,98 @@
+@model VeterinarianInput
+@{
+    List<SpecialtyRow> specialtyChoices = ViewBag.Specialties;
+    List<Service> serviceChoices = ViewBag.Services;
+    bool isEdit = ViewBag.Id is not null;
+}
+
+<div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+
+<fieldset class="form-section">
+    <legend>Giriş hesabı</legend>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="FirstName"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="LastName"></span>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="off" />
+            <div class="form-text">Hekim bu adresle giriş yapar.</div>
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Password" class="form-label">@(isEdit ? "Yeni şifre" : "Şifre")</label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <div class="form-text">@(isEdit ? "Boş bırakırsanız şifre değişmez." : "Hekime ayrıca iletin; en az 3 karakter.")</div>
+            <span asp-validation-for="Password"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="form-section">
+    <legend>Profil</legend>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="Örn. Vet. Hek., Dr." />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" inputmode="tel" placeholder="05xx xxx xx xx" />
+            <span asp-validation-for="Phone"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Biography" class="form-label"></label>
+        <textarea asp-for="Biography" class="form-control" rows="3" placeholder="Üyelerin hekim seçerken göreceği kısa tanıtım"></textarea>
+        <span asp-validation-for="Biography"></span>
+    </div>
+    <div class="form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+        <div class="form-text">Pasif hekim için yeni randevu alınamaz; geçmiş randevuları korunur.</div>
+    </div>
+</fieldset>
+
+<fieldset class="form-section">
+    <legend>Uzmanlık alanları</legend>
+    @if (specialtyChoices.Count == 0)
+    {
+        <div class="empty"><span>Tanımlı uzmanlık yok.</span><a class="card-link" asp-controller="Specialties" asp-action="Index">Uzmanlık ekle</a></div>
+    }
+    else
+    {
+        <div class="check-grid">
+            @foreach (var s in specialtyChoices)
+            {
+                <label class="form-check">
+                    <input class="form-check-input" type="checkbox" name="SpecialtyIds" value="@s.Id" @(Model.SpecialtyIds.Contains(s.Id) ? "checked" : "") />
+                    <span class="form-check-label">@s.Name</span>
+                </label>
+            }
+        </div>
+    }
+</fieldset>
+
+<fieldset class="form-section">
+    <legend>Verdiği hizmetler</legend>
+    <p class="form-text" style="margin: -4px 0 12px">Üye bir hizmet seçtiğinde yalnızca o hizmeti veren hekimler listelenir.</p>
+    <div class="check-grid">
+        @foreach (var s in serviceChoices)
+        {
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="ServiceIds" value="@s.Id" @(Model.ServiceIds.Contains(s.Id) ? "checked" : "") />
+                <span class="form-check-label">@s.Name @if (!s.IsActive) { <span class="dash">(pasif)</span> }</span>
+            </label>
+        }
+    </div>
+</fieldset>

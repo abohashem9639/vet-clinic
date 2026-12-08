@@ -1,0 +1,62 @@
+@model List<VeterinarianRow>
+@{
+    ViewData["Title"] = "Veteriner hekimler";
+}
+
+<div class="title-row">
+    <div>
+        <h1>Veteriner hekimler</h1>
+        <p class="sub">Her hekimin kendi giriş hesabı vardır. Üyeler yalnızca aktif hekimlerden randevu alabilir.</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Create" class="btn btn-primary">@Icons.Get("plus") Yeni hekim</a>
+    </div>
+</div>
+
+<div class="toolbar"><span class="count">@Model.Count hekim · @Model.Count(v => v.IsActive) aktif</span></div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <span>Henüz hekim eklenmemiş.</span>
+        <a class="card-link" asp-action="Create">İlk hekimi ekle</a>
+    </div>
+}
+else
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Hekim</th>
+                <th>Uzmanlık</th>
+                <th class="n">Hizmet</th>
+                <th><span class="visually-hidden">İşlemler</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr class="@(v.IsActive ? "" : "is-off")">
+                    <td class="cell-main">
+                        <a class="name" asp-action="Details" asp-route-id="@v.Id">@(v.Title is null ? "" : v.Title + " ")@v.FullName</a>
+                        @if (!v.IsActive)
+                        {
+                            <span class="pill" style="margin-left: 8px">Pasif</span>
+                        }
+                        <span class="sub">@v.Email</span>
+                    </td>
+                    <td class="cell-meta" data-label="Uzmanlık:">
+                        @if (v.Specialties.Count == 0) { <span class="dash">—</span> } else { @string.Join(", ", v.Specialties) }
+                    </td>
+                    <td class="n num cell-key">@v.ServiceCount</td>
+                    <td class="cell-actions">
+                        <div class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@v.Id" aria-label="@v.FullName bilgilerini düzenle">Düzenle</a>
+                            <a class="danger" asp-action="Delete" asp-route-id="@v.Id" aria-label="@v.FullName hekimini sil">Sil</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -43,6 +43,9 @@
             </a>
 
             <div class="nav-group">Klinik</div>
+            <a class="nav-item" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index" aria-current="@Current("Admin", "Veterinarians")">
+                @Icons.Get("vet") Veteriner hekimler
+            </a>
             <a class="nav-item" asp-area="Admin" asp-controller="Services" asp-action="Index" aria-current="@Current("Admin", "Services")">
                 @Icons.Get("stethoscope") Hizmetler
             </a>

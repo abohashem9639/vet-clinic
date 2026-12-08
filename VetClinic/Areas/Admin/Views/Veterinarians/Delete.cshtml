@@ -1,0 +1,40 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Hekimi sil";
+    int appointmentCount = ViewBag.AppointmentCount;
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Veteriner hekimler</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@Model.Id">@Model.User.FullName</a> @Icons.Get("chevron-right") <span>Sil</span>
+</nav>
+<div class="title-row">
+    <h1>Hekimi sil</h1>
+</div>
+
+@if (appointmentCount > 0)
+{
+    <section class="confirm">
+        <h2>@Model.User.FullName silinemez</h2>
+        <p>
+            Bu hekime bağlı <strong class="what num">@appointmentCount randevu</strong> var; silinirse geçmiş kayıtlar bozulur.
+            Yeni randevu alınmasını durdurmak için hekimi pasif yapın.
+        </p>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle ve pasif yap</a>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </section>
+}
+else
+{
+    <section class="confirm">
+        <h2>@Model.User.FullName silinsin mi?</h2>
+        <p>
+            Hekim profili ve <span class="what">@Model.User.Email</span> giriş hesabı kalıcı olarak silinir.
+            Bağlı randevusu yok. Bu işlem geri alınamaz.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Hekimi sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </section>
+}

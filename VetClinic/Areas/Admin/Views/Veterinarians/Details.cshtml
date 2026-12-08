@@ -1,0 +1,66 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.User.FullName;
+    int appointmentCount = ViewBag.AppointmentCount;
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Veteriner hekimler</a> @Icons.Get("chevron-right") <span>@Model.User.FullName</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>@(Model.Title is null ? "" : Model.Title + " ")@Model.User.FullName @if (!Model.IsActive) { <span class="pill" style="vertical-align: middle; margin-left: 6px">Pasif</span> }</h1>
+        <p class="sub">@Model.User.Email</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="grid">
+    <section class="panel span-8">
+        <dl class="facts">
+            <dt>Telefon</dt>
+            <dd>@if (Model.Phone is null) { <span class="dash">—</span> } else { <a href="tel:@Model.Phone.Replace(" ", "")">@Model.Phone</a> }</dd>
+
+            <dt>Uzmanlık alanları</dt>
+            <dd>@if (Model.Specialties.Count == 0) { <span class="dash">Seçilmemiş</span> } else { @string.Join(", ", Model.Specialties.OrderBy(s => s.Name).Select(s => s.Name)) }</dd>
+
+            <dt>Durum</dt>
+            <dd>@(Model.IsActive ? "Aktif, randevu alabilir" : "Pasif, yeni randevu alınamaz")</dd>
+
+            <dt>Toplam randevu</dt>
+            <dd class="num">@appointmentCount</dd>
+
+            <dt>Biyografi</dt>
+            <dd>@if (string.IsNullOrWhiteSpace(Model.Biography)) { <span class="dash">—</span> } else { @Model.Biography }</dd>
+        </dl>
+    </section>
+
+    <section class="panel span-4" aria-labelledby="vet-services">
+        <div class="panel-head">
+            <h2 id="vet-services">Verdiği hizmetler</h2>
+            <span class="meta">@Model.Services.Count</span>
+        </div>
+        @if (Model.Services.Count == 0)
+        {
+            <div class="empty"><span>Hizmet seçilmemiş; bu hekimden randevu alınamaz.</span></div>
+        }
+        else
+        {
+            <div class="rows">
+                @foreach (var s in Model.Services.OrderBy(s => s.Name))
+                {
+                    <div class="row-item">
+                        <span class="grow">
+                            <a class="name" asp-controller="Services" asp-action="Details" asp-route-id="@s.Id">@s.Name</a>
+                            <span class="sub num">@s.DurationMinutes dk@(s.IsActive ? "" : " · pasif")</span>
+                        </span>
+                        <span class="end num">@s.Price.ToTl()</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

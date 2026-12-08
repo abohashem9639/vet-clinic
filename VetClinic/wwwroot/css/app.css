@@ -282,3 +282,12 @@ body.app-body { background: var(--ground); min-height: 100vh; }
   .topbar .brand-inline span.brand-text { display: none; }
   .topbar .btn-link span { display: none; }
 }
+
+/* ---------- bölümlere ayrılmış uzun form (hekim) ---------- */
+.form-wide { max-width: 760px; }
+.form-section { margin: 0 0 28px; padding: 0 0 4px; border: 0; }
+.form-section + .form-section { padding-top: 24px; border-top: 1px solid var(--rule); }
+.form-section legend { float: none; font-size: var(--fs-section); font-weight: 600; margin: 0 0 14px; }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 20px; }
+.check-grid .form-check { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; }
+.check-grid .form-check-input { float: none; margin: 3px 0 0; flex: none; }

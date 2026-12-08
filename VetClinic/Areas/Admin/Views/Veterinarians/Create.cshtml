@@ -1,0 +1,23 @@
+@model VeterinarianInput
+@{
+    ViewData["Title"] = "Yeni hekim";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Veteriner hekimler</a> @Icons.Get("chevron-right") <span>Yeni hekim</span>
+</nav>
+<div class="title-row">
+    <h1>Yeni hekim</h1>
+</div>
+
+<form asp-action="Create" method="post" class="form-wide">
+    <partial name="_VeterinarianForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Hekimi kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
