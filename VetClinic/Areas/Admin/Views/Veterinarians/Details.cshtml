@@ -2,6 +2,13 @@
 @{
     ViewData["Title"] = Model.User.FullName;
     int appointmentCount = ViewBag.AppointmentCount;
+    List<ScheduleDay> week = ViewBag.Week;
+    var open = week.Where(d => !d.ClinicClosed).ToList();
+    var axisStart = open.Count == 0 ? 8 : open.Min(d => d.ClinicOpen.Hour);
+    var axisEnd = open.Count == 0 ? 19 : open.Max(d => d.ClinicClose.Minute > 0 ? d.ClinicClose.Hour + 1 : d.ClinicClose.Hour);
+    double P(TimeOnly t) => Math.Clamp((t.ToTimeSpan().TotalHours - axisStart) / (axisEnd - axisStart) * 100, 0, 100);
+    string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var weeklyHours = week.Sum(d => d.Hours);
 }
 
 <nav class="crumbs" aria-label="Konum">
@@ -13,6 +20,7 @@
         <p class="sub">@Model.User.Email</p>
     </div>
     <div class="actions">
+        <a asp-action="Hours" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@Icons.Get("clock") Çalışma saatleri</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
     </div>
@@ -58,6 +66,35 @@
                             <span class="sub num">@s.DurationMinutes dk@(s.IsActive ? "" : " · pasif")</span>
                         </span>
                         <span class="end num">@s.Price.ToTl()</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="panel span-12" aria-labelledby="vet-hours">
+        <div class="panel-head">
+            <h2 id="vet-hours">Çalışma saatleri</h2>
+            <span class="meta num">@(weeklyHours == 0 ? "Plan girilmemiş" : $"Haftada {weeklyHours.ToString("0.#")} saat")</span>
+        </div>
+        @if (weeklyHours == 0)
+        {
+            <div class="empty"><span>Çalışma saati girilmemiş; bu hekimden randevu alınamaz.</span><a class="card-link" asp-action="Hours" asp-route-id="@Model.Id">Saatleri gir</a></div>
+        }
+        else
+        {
+            <div class="week">
+                @foreach (var d in week)
+                {
+                    <div class="week-row @(d.Works ? "" : "is-closed")">
+                        <span class="day">@d.Name</span>
+                        <span class="track">
+                            @if (d.Works)
+                            {
+                                <span class="open is-vet" style="left: @F(P(d.Start))%; right: @F(100 - P(d.End))%"></span>
+                            }
+                        </span>
+                        <span class="hours">@d.Text</span>
                     </div>
                 }
             </div>

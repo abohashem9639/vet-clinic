@@ -1,0 +1,63 @@
+@model List<ScheduleDay>
+@{
+    Veterinarian vet = ViewBag.Vet;
+    ViewData["Title"] = "Çalışma saatleri";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Veteriner hekimler</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@vet.Id">@vet.User.FullName</a> @Icons.Get("chevron-right") <span>Çalışma saatleri</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>Çalışma saatleri</h1>
+        <p class="sub">@vet.User.FullName için haftalık plan. Üyeler yalnızca bu saatler içinde randevu alabilir.</p>
+    </div>
+</div>
+
+<form asp-action="Hours" asp-route-id="@vet.Id" method="post" class="form-wide">
+    <div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+
+    <div class="hours-form">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var d = Model[i];
+            var start = d.Works ? d.Start : d.ClinicOpen;
+            var end = d.Works ? d.End : d.ClinicClose;
+            <div class="hours-line @(d.Works ? "" : "is-off")" data-hours-row>
+                <input type="hidden" name="Days[@i].Day" value="@((int)d.Day)" />
+                <span class="day">
+                    <strong>@d.Name</strong>
+                    <span class="clinic">@d.ClinicText</span>
+                </span>
+                @if (d.ClinicClosed)
+                {
+                    <span class="dash">Randevu yok</span>
+                }
+                else
+                {
+                    <label class="form-check works">
+                        <input class="form-check-input" type="checkbox" name="Days[@i].Works" value="true" @(d.Works ? "checked" : "") data-hours-toggle />
+                        <span class="form-check-label">Çalışıyor</span>
+                    </label>
+                    <span class="times">
+                        <label class="visually-hidden" for="start-@i">@d.Name başlangıç</label>
+                        <input id="start-@i" class="form-control" type="time" step="900" name="Days[@i].Start"
+                               min="@d.ClinicOpen.ToString("HH:mm")" max="@d.ClinicClose.ToString("HH:mm")" value="@start.ToString("HH:mm")" />
+                        <span aria-hidden="true">–</span>
+                        <label class="visually-hidden" for="end-@i">@d.Name bitiş</label>
+                        <input id="end-@i" class="form-control" type="time" step="900" name="Days[@i].End"
+                               min="@d.ClinicOpen.ToString("HH:mm")" max="@d.ClinicClose.ToString("HH:mm")" value="@end.ToString("HH:mm")" />
+                    </span>
+                }
+            </div>
+        }
+    </div>
+
+    <p class="form-text" style="margin-top: 12px">Saatler 15 dakikalık adımlarla seçilir; vardiya en az 30 dakika olmalı ve kliniğin açık olduğu saatleri aşamaz.</p>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Saatleri kaydet</button>
+        <a asp-action="Details" asp-route-id="@vet.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

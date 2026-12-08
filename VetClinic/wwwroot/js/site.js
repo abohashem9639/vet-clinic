@@ -80,3 +80,18 @@ $(function () {
         $list.find('.menu-item').each(function () { var i = new Image(); i.src = $(this).data('img'); });
     }
 });
+
+// Hekim çalışma saatleri: "Çalışıyor" kapalıyken saat alanları pasifleşir (gönderilmez).
+$(function () {
+    $('[data-hours-row]').each(function () {
+        var row = $(this), toggle = row.find('[data-hours-toggle]');
+        if (!toggle.length) return;
+        var sync = function () {
+            var on = toggle.is(':checked');
+            row.toggleClass('is-off', !on);
+            row.find('input[type=time]').prop('disabled', !on);
+        };
+        toggle.on('change', sync);
+        sync();
+    });
+});

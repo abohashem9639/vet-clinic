@@ -14,7 +14,8 @@ namespace VetClinic.Areas.Admin.Controllers;
 public class VeterinariansController(
     IVeterinarianManager vets,
     ISpecialtyManager specialties,
-    IServiceManager services) : Controller
+    IServiceManager services,
+    IScheduleManager schedule) : Controller
 {
     public async Task<IActionResult> Index() => View(await vets.GetAllAsync());
 
@@ -25,6 +26,7 @@ public class VeterinariansController(
             return NotFound();
 
         ViewBag.AppointmentCount = await vets.CountAppointmentsAsync(id);
+        ViewBag.Week = await schedule.GetWeekAsync(id);
         return View(vet);
     }
 
@@ -124,6 +126,46 @@ public class VeterinariansController(
             TempData["Error"] = result.Error;
 
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Hours(int id)
+    {
+        var vet = await vets.GetByIdAsync(id);
+        var week = await schedule.GetWeekAsync(id);
+        if (vet is null || week is null)
+            return NotFound();
+
+        ViewBag.Vet = vet;
+        return View(week);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Hours(int id, ScheduleInput input)
+    {
+        var result = await schedule.SaveWeekAsync(id, input);
+        if (result.NotFound)
+            return NotFound();
+        if (result.Succeeded)
+        {
+            TempData["Success"] = "Çalışma saatleri kaydedildi.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // Hata varsa form, kullanıcının girdiği değerlerle yeniden gösterilir.
+        ModelState.AddModelError(string.Empty, result.Error!);
+        ViewBag.Vet = await vets.GetByIdAsync(id);
+        var week = (await schedule.GetWeekAsync(id))!.Select(d =>
+        {
+            var posted = input.Days.FirstOrDefault(p => p.Day == d.Day);
+            return d with
+            {
+                Works = posted?.Works ?? false,
+                Start = posted?.Start ?? d.ClinicOpen,
+                End = posted?.End ?? d.ClinicClose
+            };
+        }).ToList();
+        return View(week);
     }
 
     /// <summary>Formdaki uzmanlık ve hizmet onay kutuları için seçenekler.</summary>

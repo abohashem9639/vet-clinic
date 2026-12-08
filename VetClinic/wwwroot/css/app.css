@@ -291,3 +291,21 @@ body.app-body { background: var(--ground); min-height: 100vh; }
 .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 20px; }
 .check-grid .form-check { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; }
 .check-grid .form-check-input { float: none; margin: 3px 0 0; flex: none; }
+
+/* ---------- hekim çalışma saatleri formu ---------- */
+.hours-form { border-top: 1px solid var(--rule); }
+.hours-line { display: grid; grid-template-columns: 170px 130px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 64px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.hours-line .day { display: grid; gap: 2px; }
+.hours-line .day strong { font-weight: 500; }
+.hours-line .clinic { color: var(--muted); font-size: var(--fs-small); }
+.hours-line .works { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; }
+.hours-line .works .form-check-input { float: none; margin: 0; }
+.hours-line .times { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.hours-line .times .form-control { width: 128px; font-variant-numeric: tabular-nums; }
+.hours-line.is-off .times { opacity: .4; }
+.week-row .track .open.is-vet { background: var(--accent); }
+@media (max-width: 640px) {
+  .hours-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .hours-line .times { grid-column: 1 / -1; }
+  .hours-line .times .form-control { width: auto; flex: 1; }
+}
