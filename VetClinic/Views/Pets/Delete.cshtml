@@ -1,0 +1,24 @@
+@model Pet
+@{
+    ViewData["Title"] = "Kaydı sil";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hayvanlarım</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a> @Icons.Get("chevron-right") <span>Sil</span>
+</nav>
+<div class="title-row">
+    <h1>Kaydı sil</h1>
+</div>
+
+<section class="confirm">
+    <h2>@Model.Name silinsin mi?</h2>
+    <p>
+        @Model.Name ve <strong class="what num">@Model.Vaccinations.Count aşı kaydı</strong> kalıcı olarak silinir.
+        Bu işlem geri alınamaz.
+    </p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Kaydı sil</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</section>

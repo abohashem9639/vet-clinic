@@ -309,3 +309,12 @@ body.app-body { background: var(--ground); min-height: 100vh; }
   .hours-line .times { grid-column: 1 / -1; }
   .hours-line .times .form-control { width: auto; flex: 1; }
 }
+
+/* ---------- üye: hayvanlar ve aşılar ---------- */
+.pill.warn { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+.facts-tight { grid-template-columns: 112px minmax(0, 1fr); }
+.vaccine-add { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.vaccine-add h3 { font-size: var(--fs-body); font-weight: 600; margin: 0 0 12px; }
+.row-actions form { margin: 0; }
+.row-actions .link-danger { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; color: var(--text); cursor: pointer; }
+.row-actions .link-danger:hover { color: var(--negative); text-decoration: underline; }

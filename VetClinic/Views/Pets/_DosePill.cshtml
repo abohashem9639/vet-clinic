@@ -1,0 +1,10 @@
+@model DateOnly?
+@switch (PetText.Status(Model))
+{
+    case DoseStatus.Overdue:
+        <span class="pill neg">Gecikti</span>
+        break;
+    case DoseStatus.Soon:
+        <span class="pill warn">Yaklaşıyor</span>
+        break;
+}

@@ -1,0 +1,48 @@
+@model VaccinationInput
+@{
+    VaccinationRecord record = ViewBag.Record;
+    ViewData["Title"] = "Aşı kaydını düzenle";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hayvanlarım</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@record.PetId">@record.Pet.Name</a> @Icons.Get("chevron-right") <span>Aşı kaydı</span>
+</nav>
+<div class="title-row">
+    <h1>Aşı kaydını düzenle</h1>
+</div>
+
+<form asp-action="EditVaccine" asp-route-id="@record.Id" method="post" class="form-wide">
+    <div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+    <div class="mb-4">
+        <label asp-for="VaccineName" class="form-label"></label>
+        <input asp-for="VaccineName" class="form-control" autocomplete="off" />
+        <span asp-validation-for="VaccineName"></span>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <label asp-for="DateGiven" class="form-label"></label>
+            <input asp-for="DateGiven" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control num" />
+            <span asp-validation-for="DateGiven"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="NextDoseDate" class="form-label"></label>
+            <input asp-for="NextDoseDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control num" />
+            <div class="form-text">Boş bırakılırsa hatırlatma yapılmaz.</div>
+            <span asp-validation-for="NextDoseDate"></span>
+        </div>
+    </div>
+    <div class="mb-4">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Notes"></span>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+        <a asp-action="Details" asp-route-id="@record.PetId" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

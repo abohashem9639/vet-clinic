@@ -35,6 +35,10 @@
                 {
                     <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneli</a>
                 }
+                else if (User.IsInRole(Roles.Member))
+                {
+                    <a asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                }
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="link-btn">Çıkış</button>
                 </form>

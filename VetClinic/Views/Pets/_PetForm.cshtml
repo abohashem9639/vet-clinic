@@ -1,0 +1,40 @@
+@model PetInput
+
+<div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="Örn. Pamuk" autocomplete="off" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Species" class="form-label"></label>
+        <select asp-for="Species" asp-items="Html.GetEnumSelectList<Species>()" class="form-select">
+            <option value="">Seçin</option>
+        </select>
+        <span asp-validation-for="Species"></span>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Breed" class="form-label"></label>
+    <input asp-for="Breed" class="form-control" placeholder="Örn. Tekir, Golden Retriever" autocomplete="off" />
+    <div class="form-text">Bilmiyorsanız boş bırakın.</div>
+    <span asp-validation-for="Breed"></span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control num" />
+        <div class="form-text">Tam bilinmiyorsa yaklaşık bir tarih girin.</div>
+        <span asp-validation-for="BirthDate"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="WeightKg" class="form-label"></label>
+        <input asp-for="WeightKg" type="number" min="0.01" max="1000" step="0.01" class="form-control num" inputmode="decimal" />
+        <div class="form-text">Ondalık için nokta kullanın (4.25).</div>
+        <span asp-validation-for="WeightKg"></span>
+    </div>
+</div>

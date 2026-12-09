@@ -54,6 +54,7 @@ builder.Services.AddScoped<IClinicManager, ClinicManager>();
 builder.Services.AddScoped<ISpecialtyManager, SpecialtyManager>();
 builder.Services.AddScoped<IVeterinarianManager, VeterinarianManager>();
 builder.Services.AddScoped<IScheduleManager, ScheduleManager>();
+builder.Services.AddScoped<IPetManager, PetManager>();
 
 var app = builder.Build();
 

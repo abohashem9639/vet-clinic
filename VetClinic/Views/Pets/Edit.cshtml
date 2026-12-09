@@ -1,0 +1,24 @@
+@model PetInput
+@{
+    ViewData["Title"] = "Bilgileri düzenle";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hayvanlarım</a> @Icons.Get("chevron-right")
+    <a asp-action="Details" asp-route-id="@ViewBag.Id">@Model.Name</a> @Icons.Get("chevron-right") <span>Düzenle</span>
+</nav>
+<div class="title-row">
+    <h1>Bilgileri düzenle</h1>
+</div>
+
+<form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-wide">
+    <partial name="_PetForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+        <a asp-action="Details" asp-route-id="@ViewBag.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

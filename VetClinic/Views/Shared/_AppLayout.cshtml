@@ -54,6 +54,14 @@
             </a>
         }
 
+        @if (User.IsInRole(Roles.Member))
+        {
+            <div class="nav-group">Üyelik</div>
+            <a class="nav-item" asp-area="" asp-controller="Pets" asp-action="Index" aria-current="@(area is null && controller == "Pets" ? "page" : null)">
+                @Icons.Get("paw") Hayvanlarım
+            </a>
+        }
+
         <div class="nav-group">Hesap</div>
         <a class="nav-item" asp-area="" asp-controller="Home" asp-action="Index">
             @Icons.Get("site") Klinik sitesi

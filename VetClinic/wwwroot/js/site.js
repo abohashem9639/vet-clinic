@@ -95,3 +95,8 @@ $(function () {
         sync();
     });
 });
+
+// Geri alınamaz küçük işlemler (ör. aşı kaydı silme) için onay sorusu
+$(document).on('submit', 'form[data-confirm]', function (e) {
+    if (!window.confirm($(this).data('confirm'))) e.preventDefault();
+});

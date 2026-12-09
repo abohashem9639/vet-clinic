@@ -1,0 +1,133 @@
+@model PetDetailsViewModel
+@{
+    var pet = Model.Pet;
+    ViewData["Title"] = pet.Name;
+    var nextDose = pet.Vaccinations.Where(v => v.NextDoseDate != null).Min(v => v.NextDoseDate);
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Hayvanlarım</a> @Icons.Get("chevron-right") <span>@pet.Name</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>@pet.Name</h1>
+        <p class="sub">@pet.Species.ToTr()@(pet.Breed is null ? "" : " · " + pet.Breed) · @PetText.Age(pet.BirthDate)</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="grid">
+    <section class="panel span-4" aria-label="Bilgiler">
+        <dl class="facts facts-tight">
+            <dt>Tür</dt>
+            <dd>@pet.Species.ToTr()</dd>
+            <dt>Irk</dt>
+            <dd>@if (pet.Breed is null) { <span class="dash">—</span> } else { @pet.Breed }</dd>
+            <dt>Doğum tarihi</dt>
+            <dd class="num">@PetText.Date(pet.BirthDate)</dd>
+            <dt>Kilo</dt>
+            <dd class="num">@PetText.Kg(pet.WeightKg)</dd>
+            <dt>Sonraki aşı</dt>
+            <dd>
+                @if (nextDose is { } n) { <span class="num">@PetText.Date(n)</span> <partial name="_DosePill" model="nextDose" /> }
+                else { <span class="dash">Planlanmamış</span> }
+            </dd>
+        </dl>
+    </section>
+
+    <section class="panel span-8" aria-labelledby="vaccines">
+        <div class="panel-head">
+            <h2 id="vaccines">Aşı geçmişi</h2>
+            <span class="meta num">@pet.Vaccinations.Count kayıt</span>
+        </div>
+
+        @if (pet.Vaccinations.Count == 0)
+        {
+            <div class="empty"><span>Henüz aşı kaydı yok. Karnedeki aşıları aşağıdan ekleyebilirsiniz.</span></div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Aşı</th>
+                        <th>Yapıldı</th>
+                        <th>Sonraki doz</th>
+                        <th><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in pet.Vaccinations)
+                    {
+                        <tr>
+                            <td class="cell-main">
+                                <span class="name">@v.VaccineName</span>
+                                @if (v.Notes is not null) { <span class="sub">@v.Notes</span> }
+                            </td>
+                            <td class="cell-meta num" data-label="Yapıldı:">@PetText.Date(v.DateGiven)</td>
+                            <td class="cell-meta" data-label="Sonraki doz:">
+                                @if (v.NextDoseDate is { } nd) { <span class="num">@PetText.Date(nd)</span> <partial name="_DosePill" model="v.NextDoseDate" /> }
+                                else { <span class="dash">—</span> }
+                            </td>
+                            <td class="cell-actions">
+                                <div class="row-actions">
+                                    <a asp-action="EditVaccine" asp-route-id="@v.Id" aria-label="@v.VaccineName kaydını düzenle">Düzenle</a>
+                                    <form asp-action="DeleteVaccine" asp-route-id="@v.Id" method="post" class="d-inline" data-confirm="@v.VaccineName kaydı silinsin mi?">
+                                        <button type="submit" class="link-danger" aria-label="@v.VaccineName kaydını sil">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form asp-action="AddVaccine" asp-route-id="@pet.Id" method="post" class="vaccine-add" id="asi-ekle">
+            <h3>Aşı ekle</h3>
+            <div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NewVaccine.VaccineName" class="form-label"></label>
+                    <input asp-for="NewVaccine.VaccineName" class="form-control" list="vaccine-names" placeholder="Örn. Kuduz" autocomplete="off" />
+                    <span asp-validation-for="NewVaccine.VaccineName"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="NewVaccine.DateGiven" class="form-label"></label>
+                    <input asp-for="NewVaccine.DateGiven" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control num" />
+                    <span asp-validation-for="NewVaccine.DateGiven"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="NewVaccine.NextDoseDate" class="form-label"></label>
+                    <input asp-for="NewVaccine.NextDoseDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control num" />
+                    <span asp-validation-for="NewVaccine.NextDoseDate"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="NewVaccine.Notes" class="form-label"></label>
+                    <input asp-for="NewVaccine.Notes" class="form-control" placeholder="Örn. seri no, uygulayan klinik" autocomplete="off" />
+                    <span asp-validation-for="NewVaccine.Notes"></span>
+                </div>
+            </div>
+            <datalist id="vaccine-names">
+                <option value="Kuduz"></option>
+                <option value="Karma (DHPPi)"></option>
+                <option value="Leptospiroz"></option>
+                <option value="Bronşin"></option>
+                <option value="Kedi karma (FVRCP)"></option>
+                <option value="Lösemi (FeLV)"></option>
+                <option value="İç parazit"></option>
+                <option value="Dış parazit"></option>
+            </datalist>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">Aşıyı kaydet</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
