@@ -43,7 +43,7 @@ else
                 <tr>
                     <td class="cell-main">
                         <a class="name" asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
-                        <span class="sub">@p.Species.ToTr()@(p.Breed is null ? "" : " · " + p.Breed)</span>
+                        <span class="sub">@p.Species.ToDisplayName()@(p.Breed is null ? "" : " · " + p.Breed)</span>
                     </td>
                     <td class="cell-meta" data-label="Yaş:">@PetText.Age(p.BirthDate)</td>
                     <td class="n num cell-meta">@PetText.Kg(p.WeightKg)</td>

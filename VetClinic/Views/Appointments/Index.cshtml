@@ -1,0 +1,45 @@
+@model List<AppointmentRow>
+@{
+    ViewData["Title"] = "Randevularım";
+    var upcoming = Model.Where(a => a.CanCancel).OrderBy(a => a.Start).ToList();
+    var past = Model.Where(a => !a.CanCancel).ToList();
+}
+
+<div class="title-row">
+    <div>
+        <h1>Randevularım</h1>
+        <p class="sub">Talepleriniz hekim onaylayana kadar "Bekliyor" görünür. Başlamamış bir randevuyu buradan iptal edebilirsiniz.</p>
+    </div>
+    <div class="actions">
+        <a asp-action="Book" class="btn btn-primary">@Icons.Get("plus") Randevu al</a>
+    </div>
+</div>
+
+<section aria-labelledby="upcoming" class="mb-5">
+    <div class="panel-head">
+        <h2 id="upcoming">Yaklaşan</h2>
+        <span class="meta num">@upcoming.Count randevu</span>
+    </div>
+    @if (upcoming.Count == 0)
+    {
+        <div class="empty">
+            <span>Yaklaşan randevunuz yok.</span>
+            <a class="card-link" asp-action="Book">Randevu al</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_AppointmentTable" model="upcoming" />
+    }
+</section>
+
+@if (past.Count > 0)
+{
+    <section aria-labelledby="past">
+        <div class="panel-head">
+            <h2 id="past">Geçmiş ve sonuçlanan</h2>
+            <span class="meta num">@past.Count randevu</span>
+        </div>
+        <partial name="_AppointmentTable" model="past" />
+    </section>
+}

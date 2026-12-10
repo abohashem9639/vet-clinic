@@ -1,0 +1,11 @@
+@model AppointmentStatus
+@{
+    var cls = Model switch
+    {
+        AppointmentStatus.Pending => "pill warn",
+        AppointmentStatus.Approved => "pill pos",
+        AppointmentStatus.Rejected => "pill neg",
+        _ => "pill"
+    };
+}
+<span class="@cls">@Model.ToDisplayName()</span>

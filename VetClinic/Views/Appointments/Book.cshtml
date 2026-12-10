@@ -1,0 +1,162 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Randevu al";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Randevularım</a> @Icons.Get("chevron-right") <span>Randevu al</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>Randevu al</h1>
+        <p class="sub">Yalnızca hekimin boş saatleri listelenir. Talebiniz hekim onaylayınca kesinleşir.</p>
+    </div>
+</div>
+
+<div asp-validation-summary="All" class="notice err form-wide" role="alert"></div>
+
+<form asp-action="Book" method="get" class="form-wide booking" data-autosubmit>
+    <fieldset class="form-section">
+        <legend><span class="step num">1</span> Hayvan</legend>
+        @if (Model.Pets.Count == 0)
+        {
+            <div class="empty"><span>Randevu için önce hayvanınızı ekleyin.</span><a class="card-link" asp-controller="Pets" asp-action="Create">Hayvan ekle</a></div>
+        }
+        else
+        {
+            <label class="visually-hidden" for="petId">Hayvan</label>
+            <select id="petId" name="petId" class="form-select">
+                <option value="">Seçin</option>
+                @foreach (var p in Model.Pets)
+                {
+                    <option value="@p.Id" selected="@(p.Id == Model.PetId)">@p.Name · @p.Species.ToDisplayName()</option>
+                }
+            </select>
+        }
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend><span class="step num">2</span> Hizmet</legend>
+        <label class="visually-hidden" for="serviceId">Hizmet</label>
+        <select id="serviceId" name="serviceId" class="form-select">
+            <option value="">Seçin</option>
+            @foreach (var s in Model.Services)
+            {
+                <option value="@s.Id" selected="@(s.Id == Model.ServiceId)">@s.Name · @s.DurationMinutes dk · @s.Price.ToTl()</option>
+            }
+        </select>
+    </fieldset>
+
+    @if (Model.Service is not null)
+    {
+        <fieldset class="form-section">
+            <legend><span class="step num">3</span> Hekim</legend>
+            @if (Model.Vets.Count == 0)
+            {
+                <div class="empty"><span>Bu hizmet için şu an randevu veren hekim yok. Kliniği arayabilir ya da başka bir hizmet seçebilirsiniz.</span></div>
+            }
+            else
+            {
+                <div class="choice-list">
+                    @foreach (var v in Model.Vets)
+                    {
+                        var dayNames = Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).Where(v.WorkDays.Contains)
+                            .Select(d => System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(d));
+                        <label class="choice">
+                            <input class="form-check-input" type="radio" name="vetId" value="@v.Id" checked="@(v.Id == Model.VetId)" />
+                            <span><strong>@v.Name</strong><span class="sub">@string.Join(", ", dayNames)</span></span>
+                        </label>
+                    }
+                </div>
+            }
+        </fieldset>
+    }
+
+    @if (Model.Vet is not null)
+    {
+        <fieldset class="form-section">
+            <legend><span class="step num">4</span> Gün</legend>
+            <div class="day-chips">
+                @foreach (var d in Model.Days)
+                {
+                    var works = Model.Vet.WorkDays.Contains(d.DayOfWeek);
+                    var label = d == today ? "Bugün" : d.ToString("ddd");
+                    if (works)
+                    {
+                        <a class="day-chip" aria-current="@(d == Model.Date ? "date" : null)"
+                           asp-action="Book" asp-route-petId="@Model.PetId" asp-route-serviceId="@Model.ServiceId" asp-route-vetId="@Model.VetId" asp-route-date="@d.ToString("yyyy-MM-dd")">
+                            <span>@label</span><strong class="num">@d.Day</strong><span>@d.ToString("MMM")</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="day-chip is-off" title="Hekim bu gün çalışmıyor"><span>@label</span><strong class="num">@d.Day</strong><span>@d.ToString("MMM")</span></span>
+                    }
+                }
+            </div>
+            <div class="mt-3 d-flex align-items-center gap-2">
+                <label for="date" class="form-text m-0">Daha ileri bir tarih:</label>
+                <input id="date" name="date" type="date" class="form-control num" style="width: auto"
+                       min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(AppointmentManager.BookingWindowDays).ToString("yyyy-MM-dd")"
+                       value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            </div>
+        </fieldset>
+    }
+
+    <noscript><button type="submit" class="btn btn-outline-secondary">Devam</button></noscript>
+</form>
+
+@if (Model.Vet is not null && Model.Service is not null && Model.Date is { } date)
+{
+    <form asp-action="Book" method="post" class="form-wide">
+        <input type="hidden" name="PetId" value="@Model.PetId" />
+        <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+        <input type="hidden" name="VeterinarianId" value="@Model.VetId" />
+
+        <fieldset class="form-section">
+            <legend><span class="step num">5</span> Saat · <span class="num">@date.ToString("d MMMM dddd")</span></legend>
+            @if (Model.Slots.Count == 0)
+            {
+                <div class="empty"><span>Bu gün için boş saat kalmadı. Başka bir gün seçin.</span></div>
+            }
+            else
+            {
+                <div class="slot-grid" role="radiogroup" aria-label="Boş saatler">
+                    @foreach (var s in Model.Slots)
+                    {
+                        <label class="slot">
+                            <input type="radio" name="StartTime" value="@s.ToString("yyyy-MM-ddTHH:mm")" checked="@(Model.Input.StartTime == s)" required />
+                            <span class="num">@s.ToString("HH:mm")</span>
+                        </label>
+                    }
+                </div>
+
+                <div class="mt-4">
+                    <label for="OwnerNote" class="form-label">Hekime not <span class="dash">(isteğe bağlı)</span></label>
+                    <textarea id="OwnerNote" name="OwnerNote" class="form-control" rows="2" maxlength="500" placeholder="Örn. iki gündür iştahsız">@Model.Input.OwnerNote</textarea>
+                </div>
+            }
+        </fieldset>
+
+        @if (Model.Slots.Count > 0)
+        {
+            <div class="booking-summary">
+                <span>@Model.Service.Name · <span class="num">@Model.Service.DurationMinutes dk</span> · @Model.Vet.Name</span>
+                <strong class="num">@Model.Service.Price.ToTl()</strong>
+            </div>
+            <div class="form-actions">
+                @if (Model.PetId is null)
+                {
+                    <button type="submit" class="btn btn-primary" disabled>Randevu talebi gönder</button>
+                    <span class="form-text align-self-center">Önce 1. adımda hayvanınızı seçin.</span>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-primary">Randevu talebi gönder</button>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        }
+    </form>
+}

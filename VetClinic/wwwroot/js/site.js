@@ -100,3 +100,8 @@ $(function () {
 $(document).on('submit', 'form[data-confirm]', function (e) {
     if (!window.confirm($(this).data('confirm'))) e.preventDefault();
 });
+
+// Randevu alma: seçim değişince sayfa bir sonraki adımla yenilenir (JS yoksa "Devam" düğmesi görünür)
+$(document).on('change', 'form[data-autosubmit] select, form[data-autosubmit] input', function () {
+    this.form.submit();
+});

@@ -60,6 +60,9 @@
             <a class="nav-item" asp-area="" asp-controller="Pets" asp-action="Index" aria-current="@(area is null && controller == "Pets" ? "page" : null)">
                 @Icons.Get("paw") Hayvanlarım
             </a>
+            <a class="nav-item" asp-area="" asp-controller="Appointments" asp-action="Index" aria-current="@(area is null && controller == "Appointments" ? "page" : null)">
+                @Icons.Get("calendar") Randevularım
+            </a>
         }
 
         <div class="nav-group">Hesap</div>

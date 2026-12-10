@@ -1,19 +1,13 @@
-using System.ComponentModel.DataAnnotations;
-using System.Reflection;
 using VetClinic.Models.Dtos;
-using VetClinic.Models.Entities;
 
 namespace VetClinic.Helpers;
 
-/// <summary>Hayvan bilgilerinin Türkçe gösterimi: tür adı, yaş, kilo, doz durumu.</summary>
+/// <summary>Hayvan bilgilerinin Türkçe gösterimi: yaş, kilo, tarih ve aşı dozu durumu.</summary>
 public static class PetText
 {
     public const int SoonDays = 30;
 
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
-
-    public static string ToTr(this Species species) =>
-        typeof(Species).GetField(species.ToString())?.GetCustomAttribute<DisplayAttribute>()?.Name ?? species.ToString();
 
     /// <summary>"3 yaş", "7 aylık" veya "2 haftalık".</summary>
     public static string Age(DateOnly birth, DateOnly? today = null)

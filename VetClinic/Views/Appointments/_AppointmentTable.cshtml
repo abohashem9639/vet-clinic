@@ -1,0 +1,42 @@
+@model List<AppointmentRow>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Tarih</th>
+            <th>Hayvan ve hizmet</th>
+            <th class="n">Ücret</th>
+            <th>Durum</th>
+            <th><span class="visually-hidden">İşlemler</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr class="@(a.Status is AppointmentStatus.Cancelled or AppointmentStatus.Rejected ? "is-off" : "")">
+                <td class="cell-main">
+                    <span class="name num">@a.Start.ToString("d MMMM ddd")</span>
+                    <span class="sub num">@a.Start.ToString("HH:mm")–@a.End.ToString("HH:mm")</span>
+                </td>
+                <td class="cell-meta">
+                    <span class="name">@a.PetName · @a.ServiceName</span>
+                    <span class="sub">@a.VetName</span>
+                    @if (a.RejectionReason is not null) { <span class="sub">Ret nedeni: @a.RejectionReason</span> }
+                    @if (a.ExaminationNote is not null) { <span class="sub">Muayene notu: @a.ExaminationNote</span> }
+                </td>
+                <td class="n num cell-meta">@a.Price.ToTl()</td>
+                <td class="cell-meta"><partial name="_StatusPill" model="a.Status" /></td>
+                <td class="cell-actions">
+                    @if (a.CanCancel)
+                    {
+                        <div class="row-actions">
+                            <form asp-action="Cancel" asp-route-id="@a.Id" method="post" data-confirm="@a.Start.ToString("d MMMM HH:mm") randevusu iptal edilsin mi?">
+                                <button type="submit" class="link-danger" aria-label="@a.Start.ToString("d MMMM HH:mm") randevusunu iptal et">İptal et</button>
+                            </form>
+                        </div>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
