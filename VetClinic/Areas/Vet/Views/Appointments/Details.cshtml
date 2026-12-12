@@ -1,0 +1,128 @@
+@model VisitDetailsViewModel
+@{
+    var a = Model.Appointment;
+    var pet = a.Pet;
+    var started = a.StartTime <= Model.Now;
+    ViewData["Title"] = $"{pet.Name} · {a.Service.Name}";
+}
+
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Randevular</a> @Icons.Get("chevron-right") <span>@pet.Name</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>@pet.Name · @a.Service.Name</h1>
+        <p class="sub num">@a.StartTime.ToString("d MMMM yyyy dddd, HH:mm")–@a.EndTime.ToString("HH:mm")</p>
+    </div>
+    <div class="actions"><partial name="_StatusPill" model="a.Status" /></div>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
+
+<div class="grid">
+    <section class="panel span-8" aria-label="Randevu">
+        <dl class="facts">
+            <dt>Hizmet</dt>
+            <dd>@a.Service.Name · <span class="num">@a.DurationMinutes dk · @a.Price.ToTl()</span></dd>
+            <dt>Sahibi</dt>
+            <dd>
+                @pet.Owner.FullName
+                <span class="d-block dash">
+                    <a href="mailto:@pet.Owner.Email">@pet.Owner.Email</a>@if (pet.Owner.PhoneNumber is not null) { <text> · </text><a href="tel:@pet.Owner.PhoneNumber.Replace(" ", "")">@pet.Owner.PhoneNumber</a> }
+                </span>
+            </dd>
+            <dt>Sahibin notu</dt>
+            <dd>@if (a.OwnerNote is null) { <span class="dash">—</span> } else { @a.OwnerNote }</dd>
+            @if (a.RejectionReason is not null)
+            {
+                <dt>Ret nedeni</dt>
+                <dd>@a.RejectionReason</dd>
+            }
+        </dl>
+
+        <div class="visit-action">
+            @switch (a.Status)
+            {
+                case AppointmentStatus.Pending:
+                    @if (!started)
+                    {
+                        <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="mb-4">
+                            <button type="submit" class="btn btn-primary">@Icons.Get("check") Randevuyu onayla</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="form-text">Talebin saati geçti; onaylanamaz. Reddederek üyeye yeni saat almasını bildirin.</p>
+                    }
+                    <form asp-action="Reject" asp-route-id="@a.Id" method="post">
+                        <label asp-for="Reject.Reason" class="form-label"></label>
+                        <textarea asp-for="Reject.Reason" class="form-control" rows="2" placeholder="Örn. O saatte ameliyattayım, lütfen öğleden sonraya alın"></textarea>
+                        <span asp-validation-for="Reject.Reason"></span>
+                        <button type="submit" class="btn btn-outline-danger mt-2">Reddet</button>
+                    </form>
+                    break;
+
+                case AppointmentStatus.Approved when !started:
+                    <p class="form-text m-0">Onaylandı. Randevu saati gelince muayene notunu buradan girebilirsiniz.</p>
+                    break;
+
+                case AppointmentStatus.Approved:
+                case AppointmentStatus.Completed:
+                    <form asp-action="Complete" asp-route-id="@a.Id" method="post">
+                        <label asp-for="Exam.Note" class="form-label"></label>
+                        <textarea asp-for="Exam.Note" class="form-control" rows="5" placeholder="Bulgular, uygulanan tedavi, öneriler, kontrol tarihi"></textarea>
+                        <div class="form-text">Üye bu notu randevularında görür.</div>
+                        <span asp-validation-for="Exam.Note"></span>
+                        <button type="submit" class="btn btn-primary mt-2">
+                            @(a.Status == AppointmentStatus.Completed ? "Notu güncelle" : "Muayeneyi tamamla")
+                        </button>
+                    </form>
+                    break;
+
+                case AppointmentStatus.Cancelled:
+                    <p class="form-text m-0">Üye bu randevuyu iptal etti.</p>
+                    break;
+            }
+        </div>
+    </section>
+
+    <section class="panel span-4" aria-labelledby="pet-info">
+        <div class="panel-head">
+            <h2 id="pet-info">@pet.Name</h2>
+            <span class="meta">@pet.Species.ToDisplayName()</span>
+        </div>
+        <dl class="facts facts-tight">
+            <dt>Irk</dt>
+            <dd>@(pet.Breed ?? "—")</dd>
+            <dt>Yaş</dt>
+            <dd>@PetText.Age(pet.BirthDate)</dd>
+            <dt>Kilo</dt>
+            <dd class="num">@PetText.Kg(pet.WeightKg)</dd>
+        </dl>
+
+        <h3 class="section-title mt-4">Aşı geçmişi</h3>
+        @if (pet.Vaccinations.Count == 0)
+        {
+            <p class="dash m-0">Kayıt yok.</p>
+        }
+        else
+        {
+            <div class="rows">
+                @foreach (var v in pet.Vaccinations)
+                {
+                    <div class="row-item">
+                        <span class="grow">
+                            <span class="name">@v.VaccineName</span>
+                            <span class="sub num">@PetText.Date(v.DateGiven)@(v.NextDoseDate is { } n ? " · sonraki " + PetText.Date(n) : "")</span>
+                        </span>
+                        <partial name="_DosePill" model="v.NextDoseDate" />
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

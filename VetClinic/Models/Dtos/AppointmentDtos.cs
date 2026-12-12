@@ -44,3 +44,36 @@ public record AppointmentRow(
 
 /// <summary>Bir hizmeti verebilen ve çalışma planı olan hekim.</summary>
 public record BookableVet(int Id, string Name, IReadOnlySet<DayOfWeek> WorkDays);
+
+/// <summary>Hekim panelindeki randevu satırı.</summary>
+public record VisitRow(
+    int Id,
+    DateTime Start,
+    DateTime End,
+    string PetName,
+    Species Species,
+    string OwnerName,
+    string ServiceName,
+    AppointmentStatus Status,
+    string? OwnerNote);
+
+/// <summary>Hekim panelindeki sekmeler.</summary>
+public enum VisitFilter { Pending, Today, Upcoming, Past }
+
+/// <summary>Randevu reddi girdisi.</summary>
+public class RejectInput
+{
+    [Required(ErrorMessage = "Ret nedeni zorunludur; üye bu metni görür.")]
+    [StringLength(500, MinimumLength = 3, ErrorMessage = "Ret nedeni {2}-{1} karakter olmalıdır.")]
+    [Display(Name = "Ret nedeni")]
+    public string Reason { get; set; } = string.Empty;
+}
+
+/// <summary>Muayene notu girdisi.</summary>
+public class ExaminationInput
+{
+    [Required(ErrorMessage = "Muayene notu zorunludur.")]
+    [StringLength(2000, MinimumLength = 5, ErrorMessage = "Muayene notu {2}-{1} karakter olmalıdır.")]
+    [Display(Name = "Muayene notu")]
+    public string Note { get; set; } = string.Empty;
+}

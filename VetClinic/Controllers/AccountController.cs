@@ -38,7 +38,13 @@ public class AccountController(
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return LocalRedirect(returnUrl);
 
-        return RedirectToAction("Index", "Home");
+        // Rolüne göre çalışma ekranına
+        var user = await userManager.FindByEmailAsync(model.Email);
+        if (user is not null && await userManager.IsInRoleAsync(user, Roles.Admin))
+            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+        if (user is not null && await userManager.IsInRoleAsync(user, Roles.Veterinarian))
+            return RedirectToAction("Index", "Appointments", new { area = "Vet" });
+        return RedirectToAction("Index", "Appointments", new { area = "" });
     }
 
     [HttpGet, AllowAnonymous]

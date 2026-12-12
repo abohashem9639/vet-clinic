@@ -35,6 +35,10 @@
                 {
                     <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneli</a>
                 }
+                else if (User.IsInRole(Roles.Veterinarian))
+                {
+                    <a asp-area="Vet" asp-controller="Appointments" asp-action="Index">Hekim paneli</a>
+                }
                 else if (User.IsInRole(Roles.Member))
                 {
                     <a asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>

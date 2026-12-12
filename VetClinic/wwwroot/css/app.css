@@ -347,3 +347,6 @@ a.day-chip:hover { background: var(--raised); color: var(--text); }
 .booking-summary { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--rule); color: var(--muted); }
 .booking-summary strong { color: var(--text); font-weight: 600; }
 @media (max-width: 640px) { .day-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- hekim paneli ---------- */
+.visit-action { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
