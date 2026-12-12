@@ -5,6 +5,8 @@ using VetClinic.Models.Entities;
 
 namespace VetClinic.Services;
 
+public record ServiceReportRow(int ServiceId, string ServiceName, int Total, int Completed, decimal Revenue);
+
 public record DashboardStats(
     int MemberCount,
     int VeterinarianCount,
@@ -35,6 +37,7 @@ public record AdminDashboard(
 /// </summary>
 public interface IReportManager
 {
+    Task<List<ServiceReportRow>> GetServiceReportAsync(DateOnly from, DateOnly to);
     Task<DashboardStats> GetDashboardStatsAsync();
     Task<AdminDashboard> GetAdminDashboardAsync();
 }
@@ -44,6 +47,29 @@ public class ReportManager(
     UserManager<ApplicationUser> userManager,
     IClinicManager clinic) : IReportManager
 {
+    public async Task<List<ServiceReportRow>> GetServiceReportAsync(DateOnly from, DateOnly to)
+    {
+        var start = from.ToDateTime(TimeOnly.MinValue);
+        var end = to.ToDateTime(TimeOnly.MaxValue);
+        var rows = await db.Appointments.AsNoTracking()
+            .Where(a => a.StartTime >= start && a.StartTime <= end)
+            .GroupBy(a => new { a.ServiceId, a.Service.Name })
+            .Select(g => new
+            {
+                g.Key.ServiceId, g.Key.Name,
+                Total = g.Count(),
+                Completed = g.Count(a => a.Status == AppointmentStatus.Completed),
+                // SQLite'ta fiyat REAL saklanır. Kuruşları tam sayı olarak topla.
+                Kurus = g.Sum(a => a.Status == AppointmentStatus.Completed
+                    ? (long)Math.Round((double)a.Price * 100) : 0L)
+            })
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+
+        return rows.Select(r => new ServiceReportRow(r.ServiceId, r.Name, r.Total,
+            r.Completed, r.Kurus / 100m)).ToList();
+    }
+
     public async Task<DashboardStats> GetDashboardStatsAsync()
     {
         var today = DateTime.Today;

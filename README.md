@@ -30,4 +30,34 @@ yönetir. Ayrıca uygulama, kendi işlevlerini bir yapay zekâ asistanının ça
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
-> Proje geliştirme aşamasındadır. Bu rapor proje ilerledikçe güncellenecektir.
+## REST API
+
+İstekler Identity oturum çerezini kullanır. Oturum yoksa `401`, rol uygun değilse `403` döner.
+
+| Yöntem | Yol | Rol | İşlev |
+|---|---|---|---|
+| GET | `/api/reports/services?from=2026-12-01&to=2026-12-31` | Admin | Hizmet bazında randevu sayısı ve ciro |
+| GET | `/api/appointments` | Üye | Oturumdaki üyenin randevuları |
+| GET | `/api/appointments/6` | Üye | Tek randevu. Başka üyeye aitse veya bulunamazsa 404 |
+| GET | `/api/appointments/csrf` | Üye | Aynı oturumda POST için kullanılacak doğrulama belirteci |
+| POST | `/api/appointments` | Üye | Randevu talebi oluşturma |
+
+### Hizmet raporu
+
+Yönetim panelinde **Genel bakış** sayfası raporu API üzerinden getirir. LINQ sorgusu randevu başlangıç tarihini iki sınır günü dahil süzer ve hizmete göre gruplar. Toplam tüm durumları içerir. Ciro yalnızca tamamlanmış randevuların rezervasyon anındaki ücretlerini içerir. Tarih eksik veya aralık ters ise `400`, kayıt yoksa `200` ve `[]` döner.
+
+Örnek istek `GET /api/reports/services?from=2026-12-01&to=2026-12-31` ve örnek `200 OK` yanıtı
+
+```json
+[{"serviceId":1,"serviceName":"Genel Muayene","total":3,"completed":2,"revenue":1500}]
+```
+
+### Randevu talebi
+
+Üye girişi yaptıktan sonra `GET /api/appointments/csrf` yanıtındaki `token` alanını `RequestVerificationToken` başlığında gönderin. Çerezleri koruyun. `POST /api/appointments` için `Content-Type: application/json` kullanın. Kimlikleri kendi kayıtlarınızdan, saati Türkiye yerel saatiyle uygun bir gelecek tarihten seçin.
+
+```json
+{"petId":1,"serviceId":1,"veterinarianId":2,"startTime":"2026-12-21T09:00","ownerNote":"Kontrol"}
+```
+
+Başarılı istekte `201 Created` ve `Location` başlığında yeni randevunun adresi döner. Örnek yanıt `{"id":6,"status":0}` içindeki 0, Bekliyor durumudur. Geçersiz veri veya dolu saat için `400`, üyeye ait olmayan hayvan için `404` döner.

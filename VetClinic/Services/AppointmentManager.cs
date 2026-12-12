@@ -12,7 +12,7 @@ namespace VetClinic.Services;
 /// </summary>
 public interface IAppointmentManager
 {
-    Task<List<AppointmentRow>> ListForOwnerAsync(string ownerId, DateTime? now = null);
+    Task<List<AppointmentRow>> ListForOwnerAsync(string ownerId, DateTime? now = null, int? appointmentId = null);
     Task<List<BookableVet>> GetBookableVetsAsync(int serviceId);
     Task<List<DateTime>> GetSlotsAsync(int veterinarianId, int serviceId, DateOnly date, DateTime? now = null);
     Task<OperationResult<int>> BookAsync(string ownerId, BookingInput input, DateTime? now = null);
@@ -29,12 +29,13 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
     /// <summary>Hekimin zamanını tutan durumlar; reddedilen ve iptal edilen randevular saati boşaltır.</summary>
     private static readonly AppointmentStatus[] Blocking = [AppointmentStatus.Pending, AppointmentStatus.Approved];
 
-    public async Task<List<AppointmentRow>> ListForOwnerAsync(string ownerId, DateTime? now = null)
+    public async Task<List<AppointmentRow>> ListForOwnerAsync(string ownerId, DateTime? now = null, int? appointmentId = null)
     {
         var at = now ?? DateTime.Now;
         var rows = await db.Appointments
             .AsNoTracking()
             .Where(a => a.Pet.OwnerId == ownerId)
+            .Where(a => appointmentId == null || a.Id == appointmentId)
             .OrderByDescending(a => a.StartTime)
             .Select(a => new
             {
@@ -116,6 +117,7 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
     public async Task<OperationResult<int>> BookAsync(string ownerId, BookingInput input, DateTime? now = null)
     {
         var at = now ?? DateTime.Now;
+        await using var tx = await db.Database.BeginTransactionAsync();
         var pet = await db.Pets.AsNoTracking().FirstOrDefaultAsync(p => p.Id == input.PetId && p.OwnerId == ownerId);
         if (pet is null)
             return OperationResult<int>.Missing("Hayvan bulunamadı.");
@@ -127,8 +129,6 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
         var start = input.StartTime!.Value;
 
         // Kontrol ile kayıt aynı işlemde: iki kişi aynı saati aynı anda alamaz.
-        await using var tx = await db.Database.BeginTransactionAsync();
-
         var slots = await GetSlotsAsync(input.VeterinarianId!.Value, service.Id, DateOnly.FromDateTime(start), at);
         if (!slots.Contains(start))
             return OperationResult<int>.Fail("Seçtiğiniz saat artık uygun değil. Lütfen listeden başka bir saat seçin.");

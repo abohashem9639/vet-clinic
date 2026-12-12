@@ -148,3 +148,31 @@
         </section>
     </div>
 </div>
+
+<section class="panel mt-4" aria-labelledby="report-title">
+    <div class="panel-head">
+        <h2 id="report-title">Hizmetlere göre randevu ve ciro</h2>
+    </div>
+    <p class="text-body-secondary">Tüm durumlar randevu sayısına dahildir. Ciro yalnızca tamamlanan randevuların kayıt anındaki ücretlerinden hesaplanır.</p>
+    <form id="service-report" action="@Url.Content("~/api/reports/services")" method="get"
+          class="d-flex gap-3 align-items-end flex-wrap mb-3">
+        <label>Başlangıç
+            <input class="form-control" type="date" name="from" required value="@DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd")" />
+        </label>
+        <label>Bitiş
+            <input class="form-control" type="date" name="to" required value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        </label>
+        <button class="btn btn-outline-secondary" type="submit">Raporu göster</button>
+    </form>
+    <p role="status" id="report-message"></p>
+    <div class="table-responsive">
+        <table class="table align-middle num" id="report-table" hidden>
+            <thead><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Ciro</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/service-report.js" asp-append-version="true"></script>
+}
