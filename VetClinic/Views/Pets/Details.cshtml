@@ -76,7 +76,11 @@
                             <td class="cell-actions">
                                 <div class="row-actions">
                                     <a asp-action="EditVaccine" asp-route-id="@v.Id" aria-label="@v.VaccineName kaydını düzenle">Düzenle</a>
-                                    <form asp-action="DeleteVaccine" asp-route-id="@v.Id" method="post" class="d-inline" data-confirm="@v.VaccineName kaydı silinsin mi?">
+                                    <form asp-action="DeleteVaccine" asp-route-id="@v.Id" method="post" class="d-inline"
+                                          data-confirm="Aşı kaydı silinsin mi?"
+                                          data-detail="@pet.Name · @v.VaccineName"
+                                          data-when="Uygulama tarihi: @PetText.Date(v.DateGiven)"
+                                          data-action="Kaydı sil">
                                         <button type="submit" class="link-danger" aria-label="@v.VaccineName kaydını sil">Sil</button>
                                     </form>
                                 </div>

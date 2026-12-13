@@ -1,0 +1,17 @@
+<dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-info confirm-warning">
+    <form method="dialog">
+        <header>
+            <h2 id="confirm-title"></h2>
+            <button class="icon-btn" aria-label="Kapat" value="dismiss">@Icons.Get("close")</button>
+        </header>
+        <div id="confirm-info">
+            <strong id="confirm-detail"></strong>
+            <div id="confirm-when" class="num"></div>
+        </div>
+        <p id="confirm-warning">Bu işlem geri alınamaz.</p>
+        <footer>
+            <button class="btn btn-outline-secondary" value="dismiss" autofocus>Vazgeç</button>
+            <button class="btn btn-danger" value="accept" id="confirm-action"></button>
+        </footer>
+    </form>
+</dialog>

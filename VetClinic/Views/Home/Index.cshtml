@@ -133,7 +133,7 @@
         <ol class="how-steps">
             <li data-reveal><h3>Talep</h3><p>Hizmeti, hekimi ve boş bir saati seçersiniz. Yalnızca hekimin çalıştığı saatler listelenir.</p></li>
             <li data-reveal><h3>Onay</h3><p>Talep hekime düşer. Aynı saate ikinci randevu verilemez; çakışan talep baştan reddedilir.</p></li>
-            <li data-reveal><h3>Takvim</h3><p>Onaylanan randevu panelinizde görünür. Muayene notu ve aşı kaydı hayvanın kartına eklenir.</p></li>
+            <li data-reveal><h3>Takvim</h3><p>Randevularım sayfasında onay durumunu ve muayene notlarını görebilirsiniz.</p></li>
         </ol>
         </div>
     </div>
@@ -143,29 +143,25 @@
 <section class="band band-pine" id="takip" aria-labelledby="track-title">
     <div class="wrap track">
         <div class="track-head" data-reveal>
-            <h2 id="track-title">Bir hayvan, bir kart</h2>
-            <p>Aşılar, muayeneler ve randevular aynı kartta durur. Kart yalnızca sahibine ve hekimine açıktır.</p>
+            <h2 id="track-title">Sağlık takibi</h2>
+            <p>Hayvanlarım sayfasında aşı tarihlerini, Randevularım sayfasında ise ziyaretlerinizi takip edin.</p>
         </div>
         <div class="tiles">
-            <figure class="tile wide paper" data-reveal>
-                <div class="tile-face"><img src="~/img/site/pravaz-syringe.jpg" alt="Hayvan aşısı için kullanılan Pravaz şırıngasını gösteren eski bir gravür" width="1280" height="953" loading="lazy" decoding="async" /></div>
-                <figcaption><strong>Aşı takvimi</strong><span>Sonraki doz tarihi yaklaştığında panelde öne çıkar.</span></figcaption>
+            <figure class="tile" data-reveal>
+                <div class="tile-face"><img src="~/img/site/syringe-based-care-of-a-small-brown.jpg" alt="Veteriner hekimin kucağında küçük bir köpek" loading="lazy" decoding="async" /></div>
+                <figcaption><strong>Aşı takvimi</strong><span>Yaklaşan ve geciken dozları görün.</span></figcaption>
             </figure>
             <figure class="tile" data-reveal>
                 <div class="tile-face"><img src="~/img/site/tabby-cat-with-blue-eyes-3336579.jpg" alt="Mavi gözlü tekir bir kedinin yakın portresi" width="1280" height="1538" loading="lazy" decoding="async" /></div>
-                <figcaption><strong>Hayvan profili</strong><span>Tür, ırk, doğum tarihi, kilo ve fotoğraf.</span></figcaption>
+                <figcaption><strong>Hayvan profili</strong><span>Tür, ırk, doğum tarihi ve kilo bilgilerini güncelleyin.</span></figcaption>
             </figure>
             <figure class="tile" data-reveal>
                 <div class="tile-face"><img src="~/img/site/facial-examination-of-a-small-dog-resting.jpg" alt="Hekim küçük bir köpeğin ağzını inceliyor" width="1280" height="1707" loading="lazy" decoding="async" /></div>
-                <figcaption><strong>Muayene notları</strong><span>Hekimin notu randevunun altında saklanır.</span></figcaption>
+                <figcaption><strong>Muayene notları</strong><span>Geçmiş ziyaretlerde hekimin yazdığı notları okuyun.</span></figcaption>
             </figure>
             <figure class="tile" data-reveal>
                 <div class="tile-face"><img src="~/img/site/small-dog-watching-a-hand-held-treat.jpg" alt="Muayene masasında ödül mamasına bakan küçük köpek" width="1280" height="1707" loading="lazy" decoding="async" /></div>
-                <figcaption><strong>Randevu durumu</strong><span>Bekliyor, onaylandı, reddedildi ya da tamamlandı.</span></figcaption>
-            </figure>
-            <figure class="tile" data-reveal>
-                <div class="tile-face"><img src="~/img/site/stethoscope-examination-of-a-white-dog-in.jpg" alt="Hekim beyaz bir köpeği stetoskopla dinliyor" width="1280" height="1707" loading="lazy" decoding="async" /></div>
-                <figcaption><strong>Asistanla sorgu</strong><span>Kendi kayıtlarınızı bir yapay zekâ asistanına MCP ile sorabilirsiniz.</span></figcaption>
+                <figcaption><strong>Randevu durumu</strong><span>Talebinizin onaylanıp onaylanmadığını kontrol edin.</span></figcaption>
             </figure>
         </div>
     </div>
@@ -214,13 +210,38 @@
         {
             <div class="coupon is-member" data-reveal>
                 <div class="coupon-left">
-                    <h2>Üyeliğiniz hazır</h2>
-                    <p>Randevu ve evcil hayvan ekranları bir sonraki sürümde panelinize eklenecek.</p>
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <h2>Klinik yönetimi</h2>
+                        <p>Hekimlerin çalışma saatlerini ve klinik hizmetlerini düzenleyin.</p>
+                    }
+                    else if (User.IsInRole(Roles.Veterinarian))
+                    {
+                        <h2>Randevu takviminiz</h2>
+                        <p>Yeni talepleri inceleyin ve bugünkü randevularınızı görün.</p>
+                    }
+                    else
+                    {
+                        <h2>Yeni randevu</h2>
+                        <p>Hayvanınızı ve hizmeti seçin, size uygun bir saat için talep gönderin.</p>
+                    }
                 </div>
                 <div class="coupon-right">
                     @if (User.IsInRole(Roles.Admin))
                     {
                         <a class="coupon-submit" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneline git</a>
+                    }
+                    else if (User.IsInRole(Roles.Veterinarian))
+                    {
+                        <a class="coupon-submit" asp-area="Vet" asp-controller="Appointments" asp-action="Index">Randevuları görüntüle</a>
+                    }
+                    else
+                    {
+                        <a class="coupon-submit" asp-controller="Appointments" asp-action="Book">Randevu al</a>
+                        <div class="coupon-links">
+                            <a asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                            <a asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                        </div>
                     }
                 </div>
             </div>

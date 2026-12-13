@@ -16,6 +16,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    @if (ViewData["AccountPage"] is true)
+    {
+        <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="site @(dark ? "has-dark-top" : "")">
@@ -41,7 +45,7 @@
                 }
                 else if (User.IsInRole(Roles.Member))
                 {
-                    <a asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                    <a asp-area="" asp-controller="Appointments" asp-action="Index">Hesabım</a>
                 }
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="link-btn">Çıkış</button>

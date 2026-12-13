@@ -30,7 +30,11 @@
                     @if (a.CanCancel)
                     {
                         <div class="row-actions">
-                            <form asp-action="Cancel" asp-route-id="@a.Id" method="post" data-confirm="@a.Start.ToString("d MMMM HH:mm") randevusu iptal edilsin mi?">
+                            <form asp-action="Cancel" asp-route-id="@a.Id" method="post"
+                                  data-confirm="Randevu iptal edilsin mi?"
+                                  data-detail="@a.PetName · @a.ServiceName"
+                                  data-when="@a.Start.ToString("d MMMM yyyy, HH:mm")–@a.End.ToString("HH:mm")"
+                                  data-action="Randevuyu iptal et">
                                 <button type="submit" class="link-danger" aria-label="@a.Start.ToString("d MMMM HH:mm") randevusunu iptal et">İptal et</button>
                             </form>
                         </div>

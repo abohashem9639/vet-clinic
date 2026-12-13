@@ -27,8 +27,24 @@
             </nav>
             <nav class="foot-col" aria-label="Hesap">
                 <h2>Hesap</h2>
-                <a asp-area="" asp-controller="Account" asp-action="Register">Üye ol</a>
-                <a asp-area="" asp-controller="Account" asp-action="Login">Giriş yap</a>
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneli</a>
+                }
+                else if (User.IsInRole(Roles.Veterinarian))
+                {
+                    <a asp-area="Vet" asp-controller="Appointments" asp-action="Index">Hekim paneli</a>
+                }
+                else if (User.IsInRole(Roles.Member))
+                {
+                    <a asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                    <a asp-area="" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Account" asp-action="Register">Üye ol</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Login">Giriş yap</a>
+                }
             </nav>
             <div class="foot-col foot-contact">
                 <h2>@Model.Name</h2>
@@ -50,7 +66,6 @@
             <a href="https://commons.wikimedia.org/wiki/File:Pacific_Partnership_2022_veterinarians_operate_at_Solomon_Islands_Ministry_of_Agriculture_and_Livestock_(7408310).jpg">ameliyat hazırlığı</a> (U.S. Navy, Brandie Nuzzi, kamu malı);
             <a href="https://commons.wikimedia.org/wiki/File:Grooming_Poodle.jpg">kaniş tıraşı</a> (daveynin, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>);
             <a href="https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg">mavi gözlü kedi</a> (AdinaVoicu, CC0);
-            <a href="https://commons.wikimedia.org/wiki/File:Pravaz_syringe_Wellcome_L0033875.jpg">Pravaz şırıngası gravürü</a> (Wellcome Collection, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>);
             <a href="https://commons.wikimedia.org/w/index.php?curid=37786390">Serdivan, Sakarya</a> (Acar54, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
             Hepsi Wikimedia Commons üzerinden.
         </p>

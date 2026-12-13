@@ -26,8 +26,13 @@ public class AppointmentsController(
     public async Task<IActionResult> Index() => View(await appointments.ListForOwnerAsync(OwnerId));
 
     [HttpGet]
-    public async Task<IActionResult> Book(int? petId, int? serviceId, int? vetId, DateOnly? date) =>
-        View(await BuildAsync(petId, serviceId, vetId, date, new BookingInput()));
+    public async Task<IActionResult> Book(int? petId, int? serviceId, int? vetId, DateOnly? date)
+    {
+        var model = await BuildAsync(petId, serviceId, vetId, date, new BookingInput());
+        return Request.Headers["X-Requested-With"] == "XMLHttpRequest"
+            ? PartialView("_BookingSteps", model)
+            : View(model);
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(BookingInput input)

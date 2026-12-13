@@ -96,12 +96,115 @@ $(function () {
     });
 });
 
-// Geri alınamaz küçük işlemler (ör. aşı kaydı silme) için onay sorusu
-$(document).on('submit', 'form[data-confirm]', function (e) {
-    if (!window.confirm($(this).data('confirm'))) e.preventDefault();
-});
+const confirmation = document.getElementById('confirmation');
+if (confirmation) {
+    $(document).on('submit', 'form[data-confirm]', function (e) {
+        e.preventDefault();
+        if (confirmation.open) return;
 
-// Randevu alma: seçim değişince sayfa bir sonraki adımla yenilenir (JS yoksa "Devam" düğmesi görünür)
-$(document).on('change', 'form[data-autosubmit] select, form[data-autosubmit] input', function () {
-    this.form.submit();
-});
+        const { confirm, detail, when, action } = this.dataset;
+        document.getElementById('confirm-title').textContent = confirm;
+        document.getElementById('confirm-detail').textContent = detail;
+        document.getElementById('confirm-when').textContent = when;
+        document.getElementById('confirm-action').textContent = action;
+        confirmation.returnValue = '';
+        confirmation.addEventListener('close', () => {
+            if (confirmation.returnValue === 'accept') this.submit();
+        }, { once: true });
+        confirmation.showModal();
+    });
+    confirmation.addEventListener('click', e => {
+        if (e.target === confirmation) confirmation.close('dismiss');
+    });
+}
+
+// Randevu seçimlerini sayfadan ayrılmadan güncelle.
+const steps = document.getElementById('booking-steps');
+if (steps) {
+    const status = document.getElementById('booking-status');
+    const error = document.getElementById('booking-error');
+    const notes = new Map();
+    let pending;
+    let pet = steps.querySelector('#petId')?.value;
+
+    async function refresh() {
+        const form = steps.querySelector('#booking-options');
+        const url = new URL(form.action);
+        url.search = new URLSearchParams(new FormData(form));
+        const previousSlot = steps.querySelector('[name="StartTime"]:checked')?.value;
+        const oldPost = steps.querySelector('form[method="post"]');
+        if (oldPost) oldPost.inert = true;
+
+        pending?.abort();
+        const request = pending = new AbortController();
+        steps.setAttribute('aria-busy', 'true');
+        status.textContent = 'Seçenekler güncelleniyor…';
+        error.hidden = true;
+        try {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: request.signal, cache: 'no-store'
+            });
+            if (response.redirected) {
+                location.assign(response.url);
+                return;
+            }
+            if (!response.ok) throw new Error(response.status);
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if (request.signal.aborted) return;
+            const next = page.querySelector('#booking-options');
+            if (!next) throw new Error('Missing booking options');
+
+            const note = steps.querySelector('#OwnerNote');
+            if (note) notes.set(pet, note.value);
+            const sameBooking = pet === next.querySelector('#petId')?.value &&
+                ['ServiceId', 'VeterinarianId'].every(key =>
+                    oldPost?.elements[key].value === page.querySelector('form[method="post"]')?.elements[key].value);
+            pet = next.querySelector('#petId')?.value;
+            const nextNote = page.querySelector('#OwnerNote');
+            if (nextNote) nextNote.value = notes.get(pet) || '';
+            if (sameBooking && previousSlot) {
+                const slot = page.querySelector('[name="StartTime"][value="' + previousSlot + '"]');
+                if (slot) slot.checked = true;
+            }
+
+            const active = document.activeElement;
+            const focusKey = active.id || active.dataset.date || active.value;
+            const y = window.scrollY;
+            steps.replaceChildren(...page.body.children);
+            if (focusKey && form.contains(active)) {
+                const target = Array.from(steps.querySelectorAll('select, input, a[data-date]'))
+                    .find(el => (el.id || el.dataset.date || el.value) === focusKey && el.name === active.name);
+                target?.focus({ preventScroll: true });
+            }
+            window.scrollTo({ top: y, behavior: 'instant' });
+            history.replaceState(history.state, '', url);
+            status.textContent = 'Seçenekler güncellendi.';
+        } catch (err) {
+            if (request.signal.aborted) return;
+            status.textContent = '';
+            error.hidden = false;
+            form.after(error);
+        } finally {
+            if (pending === request) steps.removeAttribute('aria-busy');
+        }
+    }
+
+    steps.addEventListener('change', e => {
+        if (e.target.closest('#booking-options')) refresh();
+    });
+    steps.addEventListener('click', e => {
+        const day = e.target.closest('a[data-date]');
+        if (!day || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        steps.querySelector('#date').value = day.dataset.date;
+        refresh();
+    });
+    steps.addEventListener('submit', e => {
+        if (e.target.id === 'booking-options') {
+            e.preventDefault();
+            refresh();
+        } else if (e.target.inert) e.preventDefault();
+    });
+    error.querySelector('button').addEventListener('click', refresh);
+}

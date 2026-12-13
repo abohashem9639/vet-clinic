@@ -1,0 +1,49 @@
+@model (Veterinarian Vet, List<ScheduleDay> Week)
+@{
+    ViewData["Title"] = "Hekim profilim";
+    var vet = Model.Vet;
+    var services = vet.Services.Where(s => s.IsActive).OrderBy(s => s.Name).ToList();
+}
+
+<div class="title-row">
+    <div>
+        <h1>@vet.Title @vet.User.FullName</h1>
+        <p class="sub">@(vet.Specialties.Count == 0 ? "Uzmanlık alanı girilmemiş" : string.Join(", ", vet.Specialties.Select(s => s.Name).Order()))</p>
+    </div>
+    <span class="pill @(vet.IsActive ? "pos" : "")">@(vet.IsActive ? "Aktif" : "Pasif")</span>
+</div>
+
+<div class="grid" style="overflow-wrap: anywhere">
+    <section class="panel span-7">
+        <div class="panel-head"><h2>Profil bilgilerim</h2></div>
+        <dl class="facts">
+            <dt>E-posta</dt><dd>@vet.User.Email</dd>
+            <dt>Telefon</dt><dd>@(vet.Phone ?? vet.User.PhoneNumber ?? "—")</dd>
+            <dt>Biyografi</dt><dd>@(vet.Biography ?? "—")</dd>
+        </dl>
+    </section>
+    <section class="panel span-5">
+        <div class="panel-head"><h2>Çalışma saatlerim</h2></div>
+        @foreach (var day in Model.Week)
+        {
+            <div class="row-item">
+                <span class="grow">@day.Name</span>
+                <span class="num">@(day.ClinicClosed ? "Klinik kapalı" : day.Works ? day.Text : "Çalışmıyorum")</span>
+            </div>
+        }
+    </section>
+    <section class="panel span-12">
+        <div class="panel-head"><h2>Hizmetlerim</h2><span class="meta">@services.Count hizmet</span></div>
+        @if (services.Count == 0)
+        {
+            <div class="empty">Henüz aktif hizmet tanımlanmamış.</div>
+        }
+        @foreach (var service in services)
+        {
+            <div class="row-item">
+                <span class="grow"><span class="name">@service.Name</span><span class="sub">@service.DurationMinutes dk</span></span>
+                <span class="num">@service.Price.ToTl()</span>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,33 @@
+﻿@inject UserManager<ApplicationUser> UserManager
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["AccountPage"] = true;
+    var account = await UserManager.GetUserAsync(User);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var vet = ViewContext.RouteData.Values["area"]?.ToString() == "Vet";
+}
+
+<div class="account-band">
+    <div class="account-width">
+        <span class="account-name">@account?.FullName</span>
+        <nav aria-label="Hesap bölümleri">
+            @if (vet)
+            {
+                <a asp-area="Vet" asp-controller="Appointments" asp-action="Index" aria-current="@(controller == "Appointments" ? "page" : null)">Hekim randevuları</a>
+                <a asp-area="Vet" asp-controller="Profile" asp-action="Index" aria-current="@(controller == "Profile" ? "page" : null)">Profilim</a>
+            }
+            else
+            {
+                <a asp-area="" asp-controller="Appointments" asp-action="Index" aria-current="@(controller == "Appointments" ? "page" : null)">@Icons.Get("calendar") Randevularım</a>
+                <a asp-area="" asp-controller="Pets" asp-action="Index" aria-current="@(controller == "Pets" ? "page" : null)">@Icons.Get("paw") Hayvanlarım</a>
+            }
+        </nav>
+    </div>
+</div>
+<div class="account-width account-content">
+    @RenderBody()
+</div>
+<partial name="_Confirmation" />
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

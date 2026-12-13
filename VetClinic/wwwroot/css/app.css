@@ -320,6 +320,9 @@ body.app-body { background: var(--ground); min-height: 100vh; }
 .row-actions .link-danger:hover { color: var(--negative); text-decoration: underline; }
 
 /* ---------- üye: randevu alma ---------- */
+#booking-steps { overflow-anchor: none; }
+#booking-steps form[inert] { opacity: .55; }
+#booking-steps[aria-busy] { cursor: progress; }
 .booking .form-section legend, .form-section legend .step { display: inline-flex; align-items: center; gap: 10px; }
 .form-section legend .step { justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
 .choice-list { display: grid; gap: 8px; }
@@ -350,3 +353,36 @@ a.day-chip:hover { background: var(--raised); color: var(--text); }
 
 /* ---------- hekim paneli ---------- */
 .visit-action { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
+
+/* İşlem onayı */
+#confirmation {
+    width: min(420px, calc(100% - 32px));
+    padding: 0;
+    margin: auto;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    overflow-wrap: anywhere;
+}
+#confirmation::backdrop { background: rgb(14 28 22 / 46%); }
+#confirmation form { padding: clamp(16px, 5vw, 24px); }
+#confirmation header, #confirmation footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#confirmation header { justify-content: space-between; }
+#confirmation h2 { margin: 0; font-size: 19px; font-weight: 600; }
+#confirm-info {
+    margin: 16px 0 10px;
+    padding: 12px 16px;
+    background: var(--raised);
+    border-radius: var(--radius-card);
+}
+#confirm-when, #confirm-warning { color: var(--muted); }
+#confirm-when { margin-top: 4px; }
+#confirmation footer { justify-content: flex-end; margin-top: 24px; }
+@media (max-width: 380px) {
+    #confirmation footer { flex-direction: column; align-items: stretch; }
+}

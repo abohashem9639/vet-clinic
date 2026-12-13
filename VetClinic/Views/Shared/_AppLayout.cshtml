@@ -7,9 +7,6 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string? Current(string a, string c) => area == a && controller == c ? "page" : null;
 
-    var roleLabel = User.IsInRole(Roles.Admin) ? "Yönetici"
-                  : User.IsInRole(Roles.Veterinarian) ? "Veteriner hekim"
-                  : "Üye";
     var initials = user is null ? "?" :
         $"{user.FirstName.FirstOrDefault()}{user.LastName.FirstOrDefault()}".ToUpper(new System.Globalization.CultureInfo("tr-TR"));
 }
@@ -54,25 +51,6 @@
             </a>
         }
 
-        @if (User.IsInRole(Roles.Veterinarian))
-        {
-            <div class="nav-group">Hekim</div>
-            <a class="nav-item" asp-area="Vet" asp-controller="Appointments" asp-action="Index" aria-current="@Current("Vet", "Appointments")">
-                @Icons.Get("calendar") Randevular
-            </a>
-        }
-
-        @if (User.IsInRole(Roles.Member))
-        {
-            <div class="nav-group">Üyelik</div>
-            <a class="nav-item" asp-area="" asp-controller="Pets" asp-action="Index" aria-current="@(area is null && controller == "Pets" ? "page" : null)">
-                @Icons.Get("paw") Hayvanlarım
-            </a>
-            <a class="nav-item" asp-area="" asp-controller="Appointments" asp-action="Index" aria-current="@(area is null && controller == "Appointments" ? "page" : null)">
-                @Icons.Get("calendar") Randevularım
-            </a>
-        }
-
         <div class="nav-group">Hesap</div>
         <a class="nav-item" asp-area="" asp-controller="Home" asp-action="Index">
             @Icons.Get("site") Klinik sitesi
@@ -83,7 +61,7 @@
                 <span class="avatar" aria-hidden="true">@initials</span>
                 <span class="who">
                     <strong>@user?.FullName</strong>
-                    <span>@roleLabel</span>
+                    <span>Yönetici</span>
                 </span>
             </div>
         </div>

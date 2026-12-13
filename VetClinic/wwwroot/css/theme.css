@@ -169,7 +169,7 @@ textarea.form-control { min-height: 88px; }
 .field-validation-error { display: block; margin-top: 6px; }
 .input-validation-error { border-color: var(--negative) !important; }
 .input-validation-error:focus { box-shadow: 0 0 0 3px rgba(180, 35, 42, .15) !important; }
-.validation-summary-valid { display: none; }
+.validation-summary-valid, .notice.validation-summary-valid { display: none; }
 
 /* Sayfa içi bildirim (TempData): ince kenarlı, gölgesiz */
 .notice {
