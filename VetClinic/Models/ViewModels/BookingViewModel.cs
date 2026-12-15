@@ -9,6 +9,7 @@ namespace VetClinic.Models.ViewModels;
 /// </summary>
 public class BookingViewModel
 {
+    public int? EditId { get; init; }
     public List<PetRow> Pets { get; init; } = [];
     public List<Service> Services { get; init; } = [];
     public List<BookableVet> Vets { get; init; } = [];

@@ -96,6 +96,33 @@ $(function () {
     });
 });
 
+document.querySelectorAll('button[data-copy]').forEach(button => {
+    const field = document.getElementById(button.dataset.copy);
+    const status = document.getElementById('copy-status');
+    let timer;
+    button.addEventListener('click', async () => {
+        clearTimeout(timer);
+        button.classList.remove('copied');
+        button.textContent = 'Kopyala';
+        try {
+            await navigator.clipboard.writeText(field.value);
+            button.classList.add('copied');
+            button.textContent = 'Kopyalandı';
+            status.className = 'visually-hidden';
+            status.textContent = field.id === 'token' ? 'Anahtar kopyalandı.' : 'Adres kopyalandı.';
+            timer = setTimeout(() => {
+                button.textContent = 'Kopyala';
+                button.classList.remove('copied');
+            }, 2000);
+        } catch {
+            field.focus();
+            field.select();
+            status.className = 'form-text text-danger';
+            status.textContent = 'Kopyalama izni yok. Seçili metni elle kopyalayın.';
+        }
+    });
+});
+
 const confirmation = document.getElementById('confirmation');
 if (confirmation) {
     $(document).on('submit', 'form[data-confirm]', function (e) {

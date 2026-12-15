@@ -35,23 +35,76 @@ public class AppointmentsController(
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(BookingInput input)
+    public Task<IActionResult> Book(BookingInput input) => SaveAsync(null, input);
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, int? petId, int? serviceId, int? vetId, DateOnly? date)
+    {
+        var current = await appointments.FindOwnedAsync(id, OwnerId);
+        if (current is null)
+            return NotFound();
+        if (current.StartTime <= DateTime.Now ||
+            current.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
+        {
+            TempData["Error"] = "Bu randevu artık düzenlenemez.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!Request.Query.ContainsKey("serviceId"))
+        {
+            petId = current.PetId;
+            serviceId = current.ServiceId;
+            vetId = current.VeterinarianId;
+            date = DateOnly.FromDateTime(current.StartTime);
+        }
+        var input = new BookingInput
+        {
+            OwnerNote = petId == current.PetId ? current.OwnerNote : null,
+            StartTime = current.StartTime
+        };
+        var model = await BuildAsync(petId, serviceId, vetId, date, input, id);
+        return Request.Headers["X-Requested-With"] == "XMLHttpRequest"
+            ? PartialView("_BookingSteps", model)
+            : View("Book", model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> Edit(int id, BookingInput input) => SaveAsync(id, input);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await appointments.DeleteAsync(id, OwnerId);
+        if (result.NotFound)
+            return NotFound();
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
+            ? "Randevu kaydı silindi." : result.Error;
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> SaveAsync(int? id, BookingInput input)
     {
         if (ModelState.IsValid)
         {
-            var result = await appointments.BookAsync(OwnerId, input);
+            var result = id is int editId
+                ? await appointments.UpdateAsync(editId, OwnerId, input)
+                : await appointments.BookAsync(OwnerId, input);
             if (result.NotFound)
                 return NotFound();
             if (result.Succeeded)
             {
-                TempData["Success"] = "Randevu talebiniz alındı. Hekim onayladığında durumu \"Onaylandı\" olarak görünür.";
+                TempData["Success"] = id.HasValue
+                    ? "Randevu güncellendi ve yeniden onaya gönderildi."
+                    : "Randevu talebiniz alındı. Hekim onayladığında durumu \"Onaylandı\" olarak görünür.";
                 return RedirectToAction(nameof(Index));
             }
             ModelState.AddModelError(string.Empty, result.Error!);
         }
 
         var date = input.StartTime is { } s ? DateOnly.FromDateTime(s) : (DateOnly?)null;
-        return View(await BuildAsync(input.PetId, input.ServiceId, input.VeterinarianId, date, input));
+        if (id.HasValue && await appointments.FindOwnedAsync(id.Value, OwnerId) is null)
+            return NotFound();
+        return View("Book", await BuildAsync(input.PetId, input.ServiceId, input.VeterinarianId, date, input, id));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -69,7 +122,7 @@ public class AppointmentsController(
     }
 
     /// <summary>Seçimlere göre bir sonraki adımın seçeneklerini hazırlar. Geçersiz seçimler sessizce düşürülür.</summary>
-    private async Task<BookingViewModel> BuildAsync(int? petId, int? serviceId, int? vetId, DateOnly? date, BookingInput input)
+    private async Task<BookingViewModel> BuildAsync(int? petId, int? serviceId, int? vetId, DateOnly? date, BookingInput input, int? editId = null)
     {
         var myPets = await pets.ListAsync(OwnerId);
         var active = (await services.GetAllAsync()).Where(s => s.IsActive).OrderBy(s => s.Name).ToList();
@@ -88,7 +141,7 @@ public class AppointmentsController(
             if (date is null || date < today || date > today.AddDays(AppointmentManager.BookingWindowDays))
                 date = days.FirstOrDefault(d => vet.WorkDays.Contains(d.DayOfWeek));
             if (date is { } d && date != default)
-                slots = await appointments.GetSlotsAsync(vet.Id, service.Id, d);
+                slots = await appointments.GetSlotsAsync(vet.Id, service.Id, d, excludingId: editId);
         }
         else
         {
@@ -97,6 +150,7 @@ public class AppointmentsController(
 
         return new BookingViewModel
         {
+            EditId = editId,
             Pets = myPets,
             Services = active,
             Vets = vets,

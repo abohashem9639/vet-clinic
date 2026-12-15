@@ -1,9 +1,13 @@
 @model BookingViewModel
-@{ var today = DateOnly.FromDateTime(DateTime.Today); }
+@{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var action = Model.EditId.HasValue ? "Edit" : "Book";
+    var submitText = Model.EditId.HasValue ? "Değişiklikleri kaydet" : "Randevu talebi gönder";
+}
 
 <div asp-validation-summary="All" class="notice err form-wide" role="alert"></div>
 
-<form asp-action="Book" method="get" class="form-wide booking" id="booking-options">
+<form asp-action="@action" asp-route-id="@Model.EditId" method="get" class="form-wide booking" id="booking-options">
     <fieldset class="form-section">
         <legend><span class="step num">1</span> Hayvan</legend>
         @if (Model.Pets.Count == 0)
@@ -72,7 +76,7 @@
                     if (works)
                     {
                         <a class="day-chip" data-date="@d.ToString("yyyy-MM-dd")" aria-current="@(d == Model.Date ? "date" : null)"
-                           asp-action="Book" asp-route-petId="@Model.PetId" asp-route-serviceId="@Model.ServiceId" asp-route-vetId="@Model.VetId" asp-route-date="@d.ToString("yyyy-MM-dd")">
+                           asp-action="@action" asp-route-id="@Model.EditId" asp-route-petId="@Model.PetId" asp-route-serviceId="@Model.ServiceId" asp-route-vetId="@Model.VetId" asp-route-date="@d.ToString("yyyy-MM-dd")">
                             <span>@label</span><strong class="num">@d.Day</strong><span>@d.ToString("MMM")</span>
                         </a>
                     }
@@ -96,7 +100,7 @@
 
 @if (Model.Vet is not null && Model.Service is not null && Model.Date is { } date)
 {
-    <form asp-action="Book" method="post" class="form-wide">
+    <form asp-action="@action" asp-route-id="@Model.EditId" method="post" class="form-wide">
         <input type="hidden" name="PetId" value="@Model.PetId" />
         <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
         <input type="hidden" name="VeterinarianId" value="@Model.VetId" />
@@ -135,12 +139,12 @@
             <div class="form-actions">
                 @if (Model.PetId is null)
                 {
-                    <button type="submit" class="btn btn-primary" disabled>Randevu talebi gönder</button>
+                    <button type="submit" class="btn btn-primary" disabled>@submitText</button>
                     <span class="form-text align-self-center">Önce 1. adımda hayvanınızı seçin.</span>
                 }
                 else
                 {
-                    <button type="submit" class="btn btn-primary">Randevu talebi gönder</button>
+                    <button type="submit" class="btn btn-primary">@submitText</button>
                 }
                 <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
             </div>

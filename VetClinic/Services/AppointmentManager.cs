@@ -14,8 +14,11 @@ public interface IAppointmentManager
 {
     Task<List<AppointmentRow>> ListForOwnerAsync(string ownerId, DateTime? now = null, int? appointmentId = null);
     Task<List<BookableVet>> GetBookableVetsAsync(int serviceId);
-    Task<List<DateTime>> GetSlotsAsync(int veterinarianId, int serviceId, DateOnly date, DateTime? now = null);
+    Task<List<DateTime>> GetSlotsAsync(int veterinarianId, int serviceId, DateOnly date, DateTime? now = null, int? excludingId = null);
     Task<OperationResult<int>> BookAsync(string ownerId, BookingInput input, DateTime? now = null);
+    Task<Appointment?> FindOwnedAsync(int id, string ownerId);
+    Task<OperationResult<int>> UpdateAsync(int id, string ownerId, BookingInput input);
+    Task<OperationResult> DeleteAsync(int id, string ownerId);
     Task<OperationResult> CancelAsync(int id, string ownerId, DateTime? now = null);
 }
 
@@ -69,7 +72,7 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
         return vets.Select(v => new BookableVet(v.Id, v.Name, v.Days.ToHashSet())).ToList();
     }
 
-    public async Task<List<DateTime>> GetSlotsAsync(int veterinarianId, int serviceId, DateOnly date, DateTime? now = null)
+    public async Task<List<DateTime>> GetSlotsAsync(int veterinarianId, int serviceId, DateOnly date, DateTime? now = null, int? excludingId = null)
     {
         var at = now ?? DateTime.Now;
         var today = DateOnly.FromDateTime(at);
@@ -92,7 +95,7 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
         var dayEnd = dayStart.AddDays(1);
         var busy = await db.Appointments.AsNoTracking()
-            .Where(a => a.VeterinarianId == veterinarianId && Blocking.Contains(a.Status)
+            .Where(a => a.Id != excludingId && a.VeterinarianId == veterinarianId && Blocking.Contains(a.Status)
                         && a.StartTime >= dayStart && a.StartTime < dayEnd)
             .Select(a => new { a.StartTime, a.DurationMinutes })
             .ToListAsync();
@@ -114,10 +117,30 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
         return slots;
     }
 
-    public async Task<OperationResult<int>> BookAsync(string ownerId, BookingInput input, DateTime? now = null)
+    public Task<Appointment?> FindOwnedAsync(int id, string ownerId) =>
+        db.Appointments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id && a.Pet.OwnerId == ownerId);
+
+    public Task<OperationResult<int>> BookAsync(string ownerId, BookingInput input, DateTime? now = null) =>
+        SaveAsync(null, ownerId, input, now);
+
+    public Task<OperationResult<int>> UpdateAsync(int id, string ownerId, BookingInput input) =>
+        SaveAsync(id, ownerId, input, null);
+
+    private async Task<OperationResult<int>> SaveAsync(int? id, string ownerId, BookingInput input, DateTime? now)
     {
-        var at = now ?? DateTime.Now;
         await using var tx = await db.Database.BeginTransactionAsync();
+        var at = now ?? DateTime.Now;
+        var appointment = new Appointment();
+        if (id.HasValue)
+        {
+            var current = await db.Appointments.SingleOrDefaultAsync(a => a.Id == id && a.Pet.OwnerId == ownerId);
+            if (current is null)
+                return OperationResult<int>.Missing("Randevu bulunamadı.");
+            if (!Blocking.Contains(current.Status) || current.StartTime <= at)
+                return OperationResult<int>.Fail("Yalnızca başlamamış ve aktif randevular düzenlenebilir.");
+            appointment = current;
+        }
+
         var pet = await db.Pets.AsNoTracking().FirstOrDefaultAsync(p => p.Id == input.PetId && p.OwnerId == ownerId);
         if (pet is null)
             return OperationResult<int>.Missing("Hayvan bulunamadı.");
@@ -129,34 +152,48 @@ public class AppointmentManager(ApplicationDbContext db) : IAppointmentManager
         var start = input.StartTime!.Value;
 
         // Kontrol ile kayıt aynı işlemde: iki kişi aynı saati aynı anda alamaz.
-        var slots = await GetSlotsAsync(input.VeterinarianId!.Value, service.Id, DateOnly.FromDateTime(start), at);
+        var slots = await GetSlotsAsync(input.VeterinarianId!.Value, service.Id, DateOnly.FromDateTime(start), at, id);
         if (!slots.Contains(start))
             return OperationResult<int>.Fail("Seçtiğiniz saat artık uygun değil. Lütfen listeden başka bir saat seçin.");
 
         var end = start.AddMinutes(service.DurationMinutes);
         var petBusy = await db.Appointments.AsNoTracking()
-            .Where(a => a.PetId == pet.Id && Blocking.Contains(a.Status)
+            .Where(a => a.Id != id && a.PetId == pet.Id && Blocking.Contains(a.Status)
                         && a.StartTime >= start.Date && a.StartTime < start.Date.AddDays(1))
             .Select(a => new { a.StartTime, a.DurationMinutes })
             .ToListAsync();
         if (petBusy.Any(b => b.StartTime < end && b.StartTime.AddMinutes(b.DurationMinutes) > start))
             return OperationResult<int>.Fail($"{pet.Name} için bu saatlerde başka bir randevu var.");
 
-        var appointment = new Appointment
-        {
-            PetId = pet.Id,
-            VeterinarianId = input.VeterinarianId!.Value,
-            ServiceId = service.Id,
-            StartTime = start,
-            DurationMinutes = service.DurationMinutes,
-            Price = service.Price,
-            OwnerNote = string.IsNullOrWhiteSpace(input.OwnerNote) ? null : input.OwnerNote.Trim(),
-            Status = AppointmentStatus.Pending
-        };
-        db.Appointments.Add(appointment);
+        appointment.PetId = pet.Id;
+        appointment.VeterinarianId = input.VeterinarianId.Value;
+        appointment.ServiceId = service.Id;
+        appointment.StartTime = start;
+        appointment.DurationMinutes = service.DurationMinutes;
+        appointment.Price = service.Price;
+        appointment.OwnerNote = string.IsNullOrWhiteSpace(input.OwnerNote) ? null : input.OwnerNote.Trim();
+        appointment.Status = AppointmentStatus.Pending;
+        if (id is null)
+            db.Appointments.Add(appointment);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return OperationResult<int>.Ok(appointment.Id);
+    }
+
+    public async Task<OperationResult> DeleteAsync(int id, string ownerId)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var appointment = await db.Appointments.SingleOrDefaultAsync(a => a.Id == id && a.Pet.OwnerId == ownerId);
+        if (appointment is null)
+            return OperationResult.Missing("Randevu bulunamadı.");
+        if (appointment.Status is not (AppointmentStatus.Cancelled or AppointmentStatus.Rejected)
+            || appointment.ExaminationNote is not null)
+            return OperationResult.Fail("Yalnızca iptal edilen veya reddedilen talepler silinebilir.");
+
+        db.Appointments.Remove(appointment);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return OperationResult.Ok();
     }
 
     public async Task<OperationResult> CancelAsync(int id, string ownerId, DateTime? now = null)

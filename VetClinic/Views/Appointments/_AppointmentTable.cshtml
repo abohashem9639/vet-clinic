@@ -30,6 +30,7 @@
                     @if (a.CanCancel)
                     {
                         <div class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@a.Id">Düzenle</a>
                             <form asp-action="Cancel" asp-route-id="@a.Id" method="post"
                                   data-confirm="Randevu iptal edilsin mi?"
                                   data-detail="@a.PetName · @a.ServiceName"
@@ -38,6 +39,16 @@
                                 <button type="submit" class="link-danger" aria-label="@a.Start.ToString("d MMMM HH:mm") randevusunu iptal et">İptal et</button>
                             </form>
                         </div>
+                    }
+                    else if (a.Status is (AppointmentStatus.Cancelled or AppointmentStatus.Rejected) && a.ExaminationNote is null)
+                    {
+                        <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="row-actions"
+                              data-confirm="Randevu kaydı kalıcı olarak silinsin mi?"
+                              data-detail="@a.PetName · @a.ServiceName"
+                              data-when="@a.Start.ToString("d MMMM yyyy, HH:mm")"
+                              data-action="Kalıcı olarak sil">
+                            <button type="submit" class="link-danger">Sil</button>
+                        </form>
                     }
                 </td>
             </tr>

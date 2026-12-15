@@ -3,18 +3,23 @@
 }
 <div class="title-row"><h1>Asistan bağlantısı</h1></div>
 <div class="form-wide">
-    <p>Bağladığınız asistan hayvanlarınızı ve randevularınızı görebilir, randevularınızı iptal edebilir.
-       Yalnızca güvendiğiniz bir MCP istemcisi kullanın.</p>
+    <p>Asistanınız bu bağlantıyla hayvanlarınızı ve randevularınızı görebilir, randevularınızı iptal edebilir.</p>
     <label class="form-label" for="endpoint">Sunucu adresi (Streamable HTTP)</label>
-    <input id="endpoint" class="form-control mb-3" readonly value="@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/mcp")}")" />
+    <div class="copy-field">
+        <input id="endpoint" class="form-control" readonly value="@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/mcp")}")" />
+        <button type="button" class="btn btn-outline-secondary" data-copy="endpoint" aria-label="Sunucu adresini kopyala">Kopyala</button>
+    </div>
     @if (ViewData["Token"] is string token)
     {
-        <label class="form-label" for="token">Bearer erişim anahtarı</label>
-        <input id="token" class="form-control" type="password" readonly autocomplete="off" value="@token" />
-        <p class="form-text">Anahtarı seçip kopyalayın ve istemcinin Bearer Token alanına yapıştırın. Sohbete yazmayın.</p>
+        <label class="form-label" for="token">Erişim anahtarı (Bearer Token)</label>
+        <div class="copy-field">
+            <input id="token" class="form-control" type="password" readonly autocomplete="off" value="@token" />
+            <button type="button" class="btn btn-outline-secondary" data-copy="token" aria-label="Erişim anahtarını kopyala">Kopyala</button>
+        </div>
     }
-    <p>Anahtar oluşturulduktan sonra 30 dakika geçerlidir. Çıkış yapmak anahtarı geçersiz kılmaz.</p>
+    <div id="copy-status" role="status" class="visually-hidden"></div>
+    <p class="form-text mb-3">Anahtar 30 dakika geçerlidir. Hesabınızdan çıkış yapsanız da bu süre boyunca kullanılabilir.</p>
     <form asp-action="Connect" method="post">
-        <button class="btn btn-primary" type="submit">Erişim anahtarı oluştur</button>
+        <button class="btn btn-primary" type="submit">@(ViewData["Token"] is null ? "Erişim anahtarı oluştur" : "Yeni anahtar oluştur")</button>
     </form>
 </div>

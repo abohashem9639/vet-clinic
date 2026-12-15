@@ -16,7 +16,7 @@ PatiCare, Serdivan’da tek bir veteriner kliniğinin randevu ve hasta kayıtlar
 |---|---|
 | Yönetici (`Admin`) | Hizmetleri, uzmanlık alanlarını, hekim hesaplarını ve haftalık çalışma saatlerini yönetir. Tarih aralığına göre hizmet ve ciro raporunu inceler. |
 | Veteriner hekim (`Veteriner`) | Profilini ve çalışma planını görür. Kendisine gelen talepleri onaylar veya gerekçeyle reddeder. Muayene notunu girerek randevuyu tamamlar. |
-| Üye (`Uye`) | Kendi hayvanlarını ve aşı kayıtlarını ekler, görüntüler, düzenler ve siler. Randevu talep eder, durumunu izler ve uygun randevuları iptal eder. |
+| Üye (`Uye`) | Kendi hayvanlarını ve aşı kayıtlarını ekler, görüntüler, düzenler ve siler. Randevu oluşturur, listeler, düzenler ve iptal eder. İptal edilen veya reddedilen taleplerini silebilir. |
 
 ## Kurulum
 
@@ -133,6 +133,22 @@ Seçilen hizmete, hekime ve güne göre uygun saatler sayfa yenilenmeden güncel
 
 ![Üyenin yaklaşan randevuları, ücretleri ve onay durumları](docs/images/member.png)
 
+### Randevu düzenleme
+
+Üye, başlamamış ve durumu **Bekliyor** veya **Onaylandı** olan bir randevuda **Düzenle** bağlantısını seçer. Form mevcut bilgilerle açılır. Hayvan, hizmet, hekim, tarih, saat ve hekime iletilecek not değiştirilebilir.
+
+![Pamuk için kayıtlı hizmet, hekim ve gün bilgilerinin düzenlenmesi](docs/images/edit.png)
+
+Sistem uygun saatleri hesaplarken düzenlenen kaydı dışarıda bırakır. Diğer randevularla hem hekim hem de hayvan açısından çakışma olup olmadığını kayıt sırasında yeniden denetler. Çakışma varsa eski kayıt korunur. Başarılı güncellemede randevu numarası değişmez, hizmetin güncel ücreti ve süresi uygulanır, talep tekrar **Bekliyor** durumuna geçer.
+
+### İptal ve kalıcı silme
+
+**İptal et** saati serbest bırakır ve kaydı geçmişte tutar. Üye, iptal edilen veya reddedilen bir talebi **Sil → Kalıcı olarak sil** adımlarıyla veritabanından kaldırabilir. Aktif randevular, tamamlanan muayeneler ve muayene notu bulunan kayıtlar bu işlemle silinemez.
+
+![Silme onayında hayvan, hizmet, tarih ve saat bilgileri](docs/images/delete.png)
+
+Deneme veritabanında Pamuk’un onaylı randevusunu 18 Aralık 09.00’dan 21 Aralık 11.00’e taşıdım. Aynı kayıt yeniden onaya gönderildi. İptalden sonra silme penceresini kapattığımda kayıt korundu. Silmeyi onayladığımda kayıt veritabanından kaldırıldı. Başka bir üyeye ait randevuyu düzenleme ve silme istekleri HTTP 404 ile sonuçlandı.
+
 ### Veteriner hekim · Gelen talepler
 
 ![Hekimin onay bekleyen randevuları ve durum filtreleri](docs/images/vet.png)
@@ -172,7 +188,7 @@ Başarılı istekte `201 Created` ve `Location` başlığında yeni randevunun a
 ## MCP ile asistan bağlantısı
 
 1. Uygulamayı HTTPS ile başlatın. Üye hesabıyla giriş yapıp **Randevularım → Asistan bağlantısı** sayfasını açın.
-2. **Erişim anahtarı oluştur** düğmesine basın. Kendi bilgisayarınızda çalışan, güvendiğiniz bir MCP istemcisinde Streamable HTTP seçin. Sayfada gösterilen `/mcp` adresini ve Bearer anahtarını girin.
+2. **Erişim anahtarı oluştur** düğmesine basın. MCP istemcisinde Streamable HTTP seçin. **Kopyala** düğmeleriyle sunucu adresini ve erişim anahtarını istemcinin ilgili alanlarına aktarın.
 3. Araç listesini yenileyin. Örneğin “Hayvanlarımın sonraki aşı tarihlerini göster” veya “Yaklaşan randevularımı listele” diye sorun.
 
 | Araç | İşlev |

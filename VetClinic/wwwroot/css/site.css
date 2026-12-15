@@ -337,6 +337,10 @@ a.folder:hover, .folder.f1 .tab:hover { transform: translateY(-6px); }
 .account-content .title-row { align-items: center; margin-bottom: 32px; }
 .account-content .title-row h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.035em; }
 .account-content .title-row .sub { max-width: 68ch; margin-top: 8px; }
+.copy-field { display: flex; gap: 8px; margin-bottom: 16px; }
+.copy-field input { flex: 1; min-width: 0; }
+.copy-field .btn { min-width: 106px; height: auto; }
+.copy-field .btn.copied { background: var(--mint); color: var(--pine-deep); border-color: transparent; }
 .account-content .btn { border-radius: var(--cap); }
 .account-content .title-row .btn { min-height: 44px; padding-inline: 20px; }
 @media (max-width: 640px) {

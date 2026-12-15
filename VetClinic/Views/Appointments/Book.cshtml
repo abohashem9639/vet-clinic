@@ -1,15 +1,17 @@
 @model BookingViewModel
 @{
-    ViewData["Title"] = "Randevu al";
+    ViewData["Title"] = Model.EditId.HasValue ? "Randevuyu düzenle" : "Randevu al";
 }
 
 <nav class="crumbs" aria-label="Konum">
-    <a asp-action="Index">Randevularım</a> @Icons.Get("chevron-right") <span>Randevu al</span>
+    <a asp-action="Index">Randevularım</a> @Icons.Get("chevron-right") <span>@ViewData["Title"]</span>
 </nav>
 <div class="title-row">
     <div>
-        <h1>Randevu al</h1>
-        <p class="sub">Yalnızca hekimin boş saatleri listelenir. Talebiniz hekim onaylayınca kesinleşir.</p>
+        <h1>@ViewData["Title"]</h1>
+        <p class="sub">@(Model.EditId.HasValue
+            ? "Kaydettiğinizde güncel ücret ve süre uygulanır. Randevu yeniden hekim onayına gönderilir."
+            : "Yalnızca hekimin boş saatleri listelenir. Talebiniz hekim onaylayınca kesinleşir.")</p>
     </div>
 </div>
 
