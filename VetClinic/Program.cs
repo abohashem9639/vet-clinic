@@ -8,6 +8,7 @@ using VetClinic.Data;
 using VetClinic.Helpers;
 using VetClinic.Models.Entities;
 using VetClinic.Services;
+using VetClinic.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthentication().AddBearerToken("ClinicMcp");
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<ClinicTools>();
 
 // Türkçe karakterlerin (ç, ğ, ı, ö, ş, ü) HTML çıktısında &#xF6; gibi kodlanmadan yazılması için
 builder.Services.Configure<WebEncoderOptions>(options =>
@@ -87,6 +93,10 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllers();
+app.MapMcp("/mcp").RequireAuthorization(policy => policy
+    .AddAuthenticationSchemes("ClinicMcp")
+    .RequireAuthenticatedUser()
+    .RequireRole(Roles.Member));
 
 app.MapControllerRoute(
         name: "areas",

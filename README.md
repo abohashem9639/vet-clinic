@@ -61,3 +61,17 @@ Yönetim panelinde **Genel bakış** sayfası raporu API üzerinden getirir. LIN
 ```
 
 Başarılı istekte `201 Created` ve `Location` başlığında yeni randevunun adresi döner. Örnek yanıt `{"id":6,"status":0}` içindeki 0, Bekliyor durumudur. Geçersiz veri veya dolu saat için `400`, üyeye ait olmayan hayvan için `404` döner.
+
+## MCP ile asistan bağlantısı
+
+1. Uygulamayı HTTPS ile başlatın. Üye hesabıyla giriş yapıp **Randevularım → Asistan bağlantısı** sayfasını açın.
+2. **Erişim anahtarı oluştur** düğmesine basın. Kendi bilgisayarınızda çalışan, güvendiğiniz bir MCP istemcisinde Streamable HTTP seçin. Sayfada gösterilen `/mcp` adresini ve Bearer anahtarını girin.
+3. Araç listesini yenileyin. Örneğin “Hayvanlarımın sonraki aşı tarihlerini göster” veya “Yaklaşan randevularımı listele” diye sorun.
+
+| Araç | İşlev |
+| --- | --- |
+| `list_my_pets` | Üyenin hayvanlarını, aşı sayılarını ve sonraki doz tarihlerini getirir. |
+| `list_my_appointments` | Üyenin randevularını listeler. `upcomingOnly=true` ile yaklaşan aktif randevulara daraltılır. |
+| `cancel_my_appointment` | `appointmentId` ile belirtilen uygun randevuyu yalnızca `confirmed=true` gönderildiğinde iptal eder. |
+
+Araçlar üye kimliğini doğrulanmış anahtardan alır ve MVC ile aynı servisleri kullanır. Anahtar 30 dakika geçerlidir ve oturum kapatıldığında da süresi dolana kadar kullanılabilir. İptal yetkisi verdiği için anahtarı sohbete, ekran görüntüsüne veya depoya eklemeyin. İstemcide iptal aracı için her çağrıda kullanıcı onayı isteyin.

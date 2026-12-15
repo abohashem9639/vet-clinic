@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Asistan bağlantısı";
+}
+<div class="title-row"><h1>Asistan bağlantısı</h1></div>
+<div class="form-wide">
+    <p>Bağladığınız asistan hayvanlarınızı ve randevularınızı görebilir, randevularınızı iptal edebilir.
+       Yalnızca güvendiğiniz bir MCP istemcisi kullanın.</p>
+    <label class="form-label" for="endpoint">Sunucu adresi (Streamable HTTP)</label>
+    <input id="endpoint" class="form-control mb-3" readonly value="@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/mcp")}")" />
+    @if (ViewData["Token"] is string token)
+    {
+        <label class="form-label" for="token">Bearer erişim anahtarı</label>
+        <input id="token" class="form-control" type="password" readonly autocomplete="off" value="@token" />
+        <p class="form-text">Anahtarı seçip kopyalayın ve istemcinin Bearer Token alanına yapıştırın. Sohbete yazmayın.</p>
+    }
+    <p>Anahtar oluşturulduktan sonra 30 dakika geçerlidir. Çıkış yapmak anahtarı geçersiz kılmaz.</p>
+    <form asp-action="Connect" method="post">
+        <button class="btn btn-primary" type="submit">Erişim anahtarı oluştur</button>
+    </form>
+</div>
