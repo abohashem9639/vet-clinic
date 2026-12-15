@@ -1,34 +1,141 @@
-# Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# PatiCare | Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-| | |
+**Sakarya Üniversitesi · Web Programlama · 2026–2027 Güz Dönemi**
+
+| Öğrenci numarası | Adı soyadı | Ders grubu | Çalışma |
+|---|---|---|---|
+| G231210562 | SALAHELDEN ABO HASHEM | 2. Öğretim A | Bireysel |
+
+[GitHub deposu](https://github.com/abohashem9639/vet-clinic) · [Kurulum](#kurulum) · [Veri modeli](#veri-modeli) · [Uygulama ekranları](#uygulama-ekranları) · [REST API](#rest-api) · [MCP deneyleri](#mcp-deneyleri)
+
+## Projenin amacı
+
+PatiCare, Serdivan’da tek bir veteriner kliniğinin randevu ve hasta kayıtlarını yönetir. Üye, hayvanı için bir hizmet seçtiğinde sistem o hizmeti veren hekimlerin çalışma günlerini ve uygun saatlerini gösterir. Hekim talebi değerlendirir ve muayene sonrasında notunu kaydeder. Üye, geçmiş randevularından bu nota, hayvanın profilinden de aşı geçmişine ulaşır.
+
+| Rol | İşlemler |
 |---|---|
-| **Öğrenci Numarası** | G231210562 |
-| **Adı Soyadı** | Salahelden Abo Hashem |
-| **Ders Grubu** | 2. Öğretim A |
-| **GitHub** | https://github.com/abohashem9639/vet-clinic |
+| Yönetici (`Admin`) | Hizmetleri, uzmanlık alanlarını, hekim hesaplarını ve haftalık çalışma saatlerini yönetir. Tarih aralığına göre hizmet ve ciro raporunu inceler. |
+| Veteriner hekim (`Veteriner`) | Profilini ve çalışma planını görür. Kendisine gelen talepleri onaylar veya gerekçeyle reddeder. Muayene notunu girerek randevuyu tamamlar. |
+| Üye (`Uye`) | Kendi hayvanlarını ve aşı kayıtlarını ekler, görüntüler, düzenler ve siler. Randevu talep eder, durumunu izler ve uygun randevuları iptal eder. |
 
-Sakarya Üniversitesi — Web Programlama Dersi Proje Ödevi (2026-2027 Güz Dönemi)
+## Kurulum
 
-## Proje Hakkında
+.NET 10 SDK ve HTTPS geliştirme sertifikasıyla yerel olarak çalıştırılabilir. SQLite için ayrı bir veritabanı sunucusu gerekmez.
 
-Bu proje, ASP.NET Core MVC kullanılarak geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir. Sistem;
+```powershell
+git clone https://github.com/abohashem9639/vet-clinic.git
+cd vet-clinic/VetClinic
+dotnet restore
+dotnet dev-certs https --trust
+dotnet run --launch-profile https
+```
 
-- kliniğin sunduğu hizmetleri (muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım vb.), bu hizmetlerin süre ve ücretlerini,
-- veteriner hekimleri, uzmanlık alanlarını ve müsaitlik saatlerini,
-- hayvan sahiplerini ve evcil hayvanlarını, muayene notlarını ve aşı geçmişlerini,
-- çakışma kontrollü ve onay mekanizmalı randevuları
+[Uygulamayı aç](https://localhost:7007) · [Giriş yap](https://localhost:7007/Account/Login) · [Üye ol](https://localhost:7007/Account/Register)
 
-yönetir. Ayrıca uygulama, kendi işlevlerini bir yapay zekâ asistanının çağırabileceği araçlar olarak sunan bir **MCP (Model Context Protocol)** sunucusu içerir.
+İlk açılışta [DbSeeder](VetClinic/Data/DbSeeder.cs) EF Core migration dosyalarını uygular. `vetclinic.db` içinde roller, yönetici hesabı, klinik, çalışma saatleri, uzmanlıklar ve başlangıç hizmetleri oluşturulur. Ekran görüntülerindeki örnek üye ve randevu kayıtları kuruluma dahil değildir.
 
-## Kullanılan Teknolojiler
+1. Yönetici hesabı `g231210562@sakarya.edu.tr` ile giriş yapın. Ders için tanımlanan ilk parola yerel `SeedAdmin` ayarındadır.
+2. **Veteriner hekimler** bölümünden bir hekim oluşturun. Aktif bir hizmet atayıp **Çalışma saatleri** ekranında en az bir gün için çalışma aralığı belirleyin.
+3. Ayrı bir üye hesabı açın. **Hayvanlarım** bölümüne bir hayvan ekleyip **Randevularım → Randevu al** üzerinden talep gönderin.
+4. Hekim hesabıyla talebi onaylayın. Üye hesabına dönüp durum değişikliğini kontrol edin.
 
-- ASP.NET Core MVC (.NET 10 LTS), C#
-- Entity Framework Core (Code First, Migration), LINQ
-- SQLite
-- ASP.NET Core Identity (Admin, Veteriner, Üye rolleri)
-- REST API (DTO tabanlı)
-- ModelContextProtocol.AspNetCore (MCP C# SDK)
-- Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
+## Mimari ve iş kuralları
+
+ASP.NET Core MVC (.NET 10) uygulamasında Razor görünümleri, Bootstrap 5, jQuery ve JavaScript kullanıldı. Identity oturum ve rol yönetimini, EF Core Code First ile SQLite veri erişimini sağlar. [Program.cs](VetClinic/Program.cs) servisleri ve yetkilendirme kurallarını tanımlar.
+
+- **Ortak servisler.** MVC, REST API ve MCP randevu işlemlerinde aynı [AppointmentManager](VetClinic/Services/AppointmentManager.cs) sınıfını kullanır. Hayvan ve aşı kayıtlarını [PetManager](VetClinic/Services/PetManager.cs), hekim işlemlerini [VisitManager](VetClinic/Services/VisitManager.cs) yürütür.
+- **Saat hesabı.** Sistem 60 gün sonrasına kadar, 15 dakikalık adımlarla başlangıç saati üretir. Örneğin 10.00–10.30 arasında dolu olan bir hekime 10.15’te yeni randevu verilemez. Hizmetin tamamı çalışma aralığına sığmalıdır. Kayıt sırasında uygunluk yeniden kontrol edilir.
+- **Durumlar.** Bekleyen ve onaylanan randevular saati kapatır. Ret veya iptal sonrasında saat yeniden kullanılabilir. Üye yalnızca başlamamış, bekleyen veya onaylanmış bir randevuyu iptal edebilir.
+- **Doğrulama ve erişim.** Formlarda istemci ve sunucu tarafında doğrulama yapılır. Üye kimliği oturumdan veya doğrulanmış MCP anahtarından alınır. Sorgular kayıt numarasıyla birlikte sahipliğe göre süzülür. Böylece başka bir üyeye ait kayıt numarasını bilmek erişim sağlamaz.
+
+## Veri modeli
+
+[ApplicationDbContext](VetClinic/Data/ApplicationDbContext.cs) içindeki temel tablolar ve ilişkiler aşağıdadır. Okunabilirlik için Identity’nin yardımcı tabloları ve bazı sütunlar gösterilmedi.
+
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ AspNetUserRoles : "rol ataması"
+    AspNetRoles ||--o{ AspNetUserRoles : "rol"
+    AspNetUsers ||--o| Veterinarians : "hekim profili"
+    AspNetUsers ||--o{ Pets : "sahip"
+    Pets ||--o{ VaccinationRecords : "aşı geçmişi"
+    Pets ||--o{ Appointments : "hasta"
+    Veterinarians ||--o{ Appointments : "hekim"
+    Services ||--o{ Appointments : "hizmet"
+    Veterinarians ||--o{ VetAvailabilities : "haftalık plan"
+    Clinics ||--o{ ClinicWorkingHours : "açılış saatleri"
+    Veterinarians ||--o{ VeterinarianServices : "sunar"
+    Services ||--o{ VeterinarianServices : "atanır"
+    Veterinarians ||--o{ VeterinarianSpecialties : "uzmanlaşır"
+    Specialties ||--o{ VeterinarianSpecialties : "atanır"
+    AspNetUsers {
+        string Id PK
+        string Email
+    }
+    Veterinarians {
+        int Id PK
+        string UserId FK
+        string Title
+        bool IsActive
+    }
+    Pets {
+        int Id PK
+        string OwnerId FK
+        string Name
+        int Species
+        date BirthDate
+    }
+    VaccinationRecords {
+        int Id PK
+        int PetId FK
+        string VaccineName
+        date DateGiven
+        date NextDoseDate
+    }
+    Services {
+        int Id PK
+        string Name
+        int DurationMinutes
+        decimal Price
+    }
+    Appointments {
+        int Id PK
+        int PetId FK
+        int VeterinarianId FK
+        int ServiceId FK
+        datetime StartTime
+        int DurationMinutes
+        decimal Price
+        int Status
+        string ExaminationNote
+    }
+```
+
+Her randevuda hizmetin o günkü süresi ve ücreti saklanır. Örneğin genel muayene ücreti değişse bile eski randevuların tutarı ve geçmiş dönem cirosu değişmez. Tek kliniğin açılış saatleri hekimlerin haftalık planlarını sınırlar.
+
+## Uygulama ekranları
+
+Aşağıdaki ekranlar ayrı bir deneme veritabanından alınmıştır.
+
+### Yönetici · Genel bakış
+
+Yönetici, bekleyen talepleri ve klinik çalışma saatlerini aynı ekranda takip eder.
+
+![Yönetici ekranındaki randevu sayıları ve klinik özeti](docs/images/admin.png)
+
+### Üye · Gün ve saat seçimi
+
+Seçilen hizmete, hekime ve güne göre uygun saatler sayfa yenilenmeden güncellenir. Görselde 21 Aralık için yarım saatlik genel muayenenin başlangıç saatleri yer alıyor.
+
+![Gün seçimi, boş saatler ve hizmet özeti](docs/images/booking.png)
+
+### Üye · Randevu takibi
+
+![Üyenin yaklaşan randevuları, ücretleri ve onay durumları](docs/images/member.png)
+
+### Veteriner hekim · Gelen talepler
+
+![Hekimin onay bekleyen randevuları ve durum filtreleri](docs/images/vet.png)
 
 ## REST API
 
@@ -74,4 +181,58 @@ Başarılı istekte `201 Created` ve `Location` başlığında yeni randevunun a
 | `list_my_appointments` | Üyenin randevularını listeler. `upcomingOnly=true` ile yaklaşan aktif randevulara daraltılır. |
 | `cancel_my_appointment` | `appointmentId` ile belirtilen uygun randevuyu yalnızca `confirmed=true` gönderildiğinde iptal eder. |
 
-Araçlar üye kimliğini doğrulanmış anahtardan alır ve MVC ile aynı servisleri kullanır. Anahtar 30 dakika geçerlidir ve oturum kapatıldığında da süresi dolana kadar kullanılabilir. İptal yetkisi verdiği için anahtarı sohbete, ekran görüntüsüne veya depoya eklemeyin. İstemcide iptal aracı için her çağrıda kullanıcı onayı isteyin.
+Araçlar üye kimliğini doğrulanmış anahtardan alır ve MVC ile aynı servisleri kullanır. Anahtar 30 dakika geçerlidir ve oturum kapatıldığında da süresi dolana kadar kullanılabilir.
+
+## MCP deneyleri
+
+15 Aralık 2026 tarihinde Codex CLI ile yerel PatiCare sunucusuna bağlandım. [ClinicTools](VetClinic/Mcp/ClinicTools.cs) sınıfındaki üç aracı aynı üye hesabıyla denedim. İlk iki deneyde kayıtları okudum. Son deneyde bir randevuyu iptal edip veritabanındaki sonucu kontrol ettim.
+
+### 1. Hayvanlar ve aşı tarihleri
+
+**Araç** `list_my_pets`
+
+> PatiCare MCP araçlarını kullanarak kayıtlı evcil hayvanlarımı ve yaklaşan aşı tarihlerini göster.
+
+Atlas, Fındık ve Zeytin listelendi. Atlas’ın bir sonraki aşı tarihi 29 Aralık 2026, Zeytin’in ise 9 Ocak 2027 olarak göründü. Fındık için kayıtlı aşı tarihi yoktu. Bu tarihler aşı kartındaki sonraki doz bilgileridir.
+
+![Codex ile üyenin üç hayvanının ve sonraki aşı tarihlerinin sorgulanması](docs/images/mcp-pets.png)
+
+### 2. Yaklaşan randevular
+
+**Araç** `list_my_appointments`
+
+> PatiCare MCP araçlarını kullanarak yaklaşan randevularımı tarih, saat, veteriner hekim ve hizmet bilgileriyle tablo halinde göster.
+
+Üç randevudan biri onaylanmıştı, ikisi onay bekliyordu. Toplam ücret 3.800 TL idi. İptal deneyi için Zeytin’in 22 Aralık saat 13.45’teki kontrol muayenesini seçtim.
+
+![İptal öncesinde Zeytin ve Atlas için listelenen üç randevu](docs/images/mcp-appointments.png)
+
+### 3. Onaylı iptal ve veritabanı kontrolü
+
+**Araç** `cancel_my_appointment` · **Parametreler** `{"appointmentId":2636,"confirmed":true}`
+
+> Zeytin için 22 Aralık 2026 saat 13:45'teki randevumu iptal etmek istiyorum. Önce randevu bilgilerini göster ve onayımı bekle.
+
+Asistan önce 2636 numaralı randevunun ayrıntılarını gösterdi. “Evet, iptal işlemini onaylıyorum.” yanıtımdan sonra iptal gerçekleşti. Sunucu, onay parametresi eksikse veya randevu başka bir üyeye aitse işlemi reddeder.
+
+![Zeytin’in randevusu için onay sorusu, kullanıcı yanıtı ve iptal sonucu](docs/images/mcp-cancel.png)
+
+İşlemden sonra SQLite’taki `Appointments` tablosunu kontrol ettim. Yalnızca Zeytin’in randevu durumu değişti.
+
+| Randevu no | Hayvan | Tarih ve saat | Önce | Sonra |
+|---|---|---|---|---|
+| 2636 | Zeytin | 22.12.2026 13.45 | Bekliyor (0) | İptal edildi (4) |
+| 2638 | Atlas | 24.12.2026 16.15 | Onaylandı (1) | Onaylandı (1) |
+| 2637 | Atlas | 25.12.2026 17.30 | Bekliyor (0) | Bekliyor (0) |
+
+### Yetki ve hata kontrolleri
+
+Aşağıdaki kontroller ayrı bir test veritabanında yapıldı.
+
+| Deneme | Gözlenen sonuç |
+|---|---|
+| Anahtarsız veya geçersiz anahtarla MCP isteği | HTTP 401 |
+| Aynı veritabanında başka bir hesaba ait hayvan ve randevu varken listeleme | Yalnızca oturumdaki üyeye ait kayıtlar döndü. |
+| Başka bir hesaba ait randevuyu iptal etme | “Randevu bulunamadı.” yanıtı döndü. Kayıt değişmedi. |
+| Kendi randevusunu `confirmed=false` ile iptal etme | İşlem reddedildi. |
+| Aynı randevuyu `confirmed=true` ile iptal etme | Durum `İptal edildi` olarak kaydedildi. |
