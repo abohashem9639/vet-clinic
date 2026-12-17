@@ -123,6 +123,14 @@ Yönetici, bekleyen talepleri ve klinik çalışma saatlerini aynı ekranda taki
 
 ![Yönetici ekranındaki randevu sayıları ve klinik özeti](docs/images/admin.png)
 
+### Yönetici · Klinik çalışma saatleri
+
+**Genel bakış → Çalışma saatleri → Düzenle** yoluyla haftanın her günü için açılış ve kapanış saatleri belirlenir. Kapalı günlerde **Açık** kutusu boş bırakılır. Saatler 15 dakikalık adımlarla seçilir. Açılış ve kapanış aynı gün içinde olmalı, aralarında en az 30 dakika bulunmalıdır.
+
+Yeni saatlerin dışında kalan bir hekim vardiyası veya devam eden ya da yaklaşan aktif bir randevu varsa sistem çakışmayı gösterir ve haftalık planı değiştirmez. Kaydedilen saatler klinik sitesinde ve hekimlerin çalışma planlarında kullanılır.
+
+![Yönetici ekranında kliniğin haftalık açılış ve kapanış saatleri](docs/images/clinic-hours.png)
+
 ### Üye · Gün ve saat seçimi
 
 Seçilen hizmete, hekime ve güne göre uygun saatler sayfa yenilenmeden güncellenir. Görselde 21 Aralık için yarım saatlik genel muayenenin başlangıç saatleri yer alıyor.

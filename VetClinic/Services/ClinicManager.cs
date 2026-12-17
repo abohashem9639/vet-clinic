@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
+using VetClinic.Models.Dtos;
+using VetClinic.Models.Entities;
 
 namespace VetClinic.Services;
 
@@ -23,11 +25,69 @@ public record ClinicSnapshot(
 public interface IClinicManager
 {
     Task<ClinicSnapshot> GetSnapshotAsync(DateTime? now = null);
+    Task<OperationResult> SaveHoursAsync(ScheduleInput input);
 }
 
 public class ClinicManager(ApplicationDbContext db) : IClinicManager
 {
     private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
+    public async Task<OperationResult> SaveHoursAsync(ScheduleInput input)
+    {
+        if (input.Days.Count != 7 || input.Days.Any(d => !Enum.IsDefined(d.Day)) ||
+            input.Days.DistinctBy(d => d.Day).Count() != 7)
+            return OperationResult.Fail("Haftanın her günü bir kez belirtilmelidir.");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var clinic = await db.Clinics.Include(c => c.WorkingHours).OrderBy(c => c.Id).FirstOrDefaultAsync();
+        if (clinic is null) return OperationResult.Missing("Klinik bulunamadı.");
+        var shifts = await db.VetAvailabilities.AsNoTracking()
+            .Select(s => new { s.DayOfWeek, s.StartTime, s.EndTime, s.Veterinarian.User.FirstName, s.Veterinarian.User.LastName })
+            .ToListAsync();
+        var now = DateTime.Now;
+        var visits = await db.Appointments.AsNoTracking()
+            .Where(a => a.StartTime >= now.Date &&
+                (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+            .Select(a => new { a.StartTime, a.DurationMinutes }).ToListAsync();
+
+        foreach (var day in input.Days)
+        {
+            var name = Tr.DateTimeFormat.GetDayName(day.Day);
+            var hours = clinic.WorkingHours.SingleOrDefault(h => h.DayOfWeek == day.Day);
+            if (hours is null) return OperationResult.Fail($"{name} kaydı bulunamadı.");
+            var start = day.Start ?? hours.OpenTime;
+            var end = day.End ?? hours.CloseTime;
+            if (day.Works && (day.Start is null || day.End is null || end <= start ||
+                !ScheduleManager.OnStep(start) || !ScheduleManager.OnStep(end) ||
+                (end - start).TotalMinutes < ScheduleManager.MinShiftMinutes))
+                return OperationResult.Fail($"{name} için saatleri 15 dakikalık aralıklarla seçin. Klinik en az 30 dakika açık kalmalıdır.");
+
+            if (hours.IsClosed == !day.Works && (!day.Works || (hours.OpenTime == start && hours.CloseTime == end)))
+                continue;
+
+            var conflict = shifts.FirstOrDefault(s => s.DayOfWeek == day.Day &&
+                (!day.Works || s.StartTime < start || s.EndTime > end));
+            if (conflict is not null)
+                return OperationResult.Fail($"{name} günü önce {conflict.FirstName} {conflict.LastName} için tanımlanan {conflict.StartTime:HH:mm}–{conflict.EndTime:HH:mm} vardiyasını düzenleyin.");
+
+            var visit = visits.FirstOrDefault(a => a.StartTime.DayOfWeek == day.Day &&
+                a.StartTime.AddMinutes(a.DurationMinutes) > now &&
+                (!day.Works || a.StartTime.TimeOfDay < start.ToTimeSpan() ||
+                 a.StartTime.TimeOfDay.Add(TimeSpan.FromMinutes(a.DurationMinutes)) > end.ToTimeSpan()));
+            if (visit is not null)
+                return OperationResult.Fail($"{visit.StartTime:dd.MM.yyyy HH:mm} tarihli randevu yeni çalışma saatlerinin dışında kalıyor.");
+
+            hours.IsClosed = !day.Works;
+            if (day.Works)
+            {
+                hours.OpenTime = start;
+                hours.CloseTime = end;
+            }
+        }
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return OperationResult.Ok();
+    }
 
     public async Task<ClinicSnapshot> GetSnapshotAsync(DateTime? now = null)
     {

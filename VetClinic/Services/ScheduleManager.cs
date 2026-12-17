@@ -42,6 +42,7 @@ public class ScheduleManager(ApplicationDbContext db, IClinicManager clinic) : I
 
     public async Task<OperationResult> SaveWeekAsync(int veterinarianId, ScheduleInput input)
     {
+        await using var tx = await db.Database.BeginTransactionAsync();
         if (!await db.Veterinarians.AnyAsync(v => v.Id == veterinarianId))
             return OperationResult.Missing("Hekim bulunamadı.");
 
@@ -82,7 +83,6 @@ public class ScheduleManager(ApplicationDbContext db, IClinicManager clinic) : I
             return OperationResult.Fail(string.Join(" ", errors));
 
         // Eski plan silinip yenisi yazılır; ikisi tek işlemde yapılır.
-        await using var tx = await db.Database.BeginTransactionAsync();
         await db.VetAvailabilities.Where(a => a.VeterinarianId == veterinarianId).ExecuteDeleteAsync();
         db.VetAvailabilities.AddRange(shifts);
         await db.SaveChangesAsync();
@@ -90,5 +90,5 @@ public class ScheduleManager(ApplicationDbContext db, IClinicManager clinic) : I
         return OperationResult.Ok();
     }
 
-    private static bool OnStep(TimeOnly t) => t.Second == 0 && t.Millisecond == 0 && t.Minute % StepMinutes == 0;
+    internal static bool OnStep(TimeOnly t) => t.Ticks % TimeSpan.FromMinutes(StepMinutes).Ticks == 0;
 }

@@ -184,7 +184,10 @@
             <ul class="hours-week" aria-label="Haftalık çalışma saatleri">
                 @{
                     var now = TimeOnly.FromDateTime(DateTime.Now);
-                    double P(TimeOnly t) => (t.Hour * 60 + t.Minute - 7 * 60) / (14.0 * 60) * 100;   // eksen 07:00–21:00
+                    var schedule = c.Week.Where(d => !d.IsClosed);
+                    var axisStart = schedule.Select(d => d.Open.Hour).Append(7).Min();
+                    var axisEnd = schedule.Select(d => d.Close.Hour + 1).Append(21).Max();
+                    double P(TimeOnly t) => (t.ToTimeSpan().TotalHours - axisStart) / (axisEnd - axisStart) * 100;
                 }
                 @foreach (var d in c.Week)
                 {
@@ -195,7 +198,7 @@
                             {
                                 <span class="hw-open" style="left: @F(P(d.Open))%; right: @F(100 - P(d.Close))%"></span>
                             }
-                            @if (d.IsToday && now.Hour >= 7 && now.Hour < 21)
+                            @if (d.IsToday && now.Hour >= axisStart && now.Hour < axisEnd)
                             {
                                 <span class="hw-now" style="left: @F(P(now))%"><span class="visually-hidden">Şu an @now.ToString("HH:mm")</span></span>
                             }

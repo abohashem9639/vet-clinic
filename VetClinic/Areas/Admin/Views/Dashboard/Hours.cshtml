@@ -1,0 +1,40 @@
+@model ScheduleInput
+@{
+    ViewData["Title"] = "Klinik çalışma saatleri";
+}
+<nav class="crumbs" aria-label="Konum">
+    <a asp-action="Index">Genel bakış</a> @Icons.Get("chevron-right") <span>Çalışma saatleri</span>
+</nav>
+<div class="title-row">
+    <div>
+        <h1>Klinik çalışma saatleri</h1>
+        <p class="sub">Kliniğin açık olduğu günleri işaretleyin. Hekimlerin vardiyaları bu saatler içinde kalmalıdır.</p>
+    </div>
+</div>
+<form asp-action="Hours" method="post" class="form-wide">
+    <div asp-validation-summary="All" class="notice err" role="alert"></div>
+    <div class="hours-form">
+        @for (var i = 0; i < Model.Days.Count; i++)
+        {
+            var name = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Days[i].Day);
+            <div class="hours-line" data-hours-row>
+                <input type="hidden" asp-for="Days[i].Day" />
+                <strong class="day">@name</strong>
+                <label class="form-check works">
+                    <input asp-for="Days[i].Works" class="form-check-input" aria-label="@name açık" data-hours-toggle />
+                    <span class="form-check-label">Açık</span>
+                </label>
+                <span class="times">
+                    <input asp-for="Days[i].Start" asp-format="{0:HH:mm}" type="time" required step="900" class="form-control" aria-label="@name açılış" />
+                    <span aria-hidden="true">–</span>
+                    <input asp-for="Days[i].End" asp-format="{0:HH:mm}" type="time" required step="900" class="form-control" aria-label="@name kapanış" />
+                </span>
+            </div>
+        }
+    </div>
+    <p class="form-text">Saatleri 15 dakikalık aralıklarla seçin. En kısa çalışma süresi 30 dakikadır.</p>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Saatleri kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
