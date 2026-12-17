@@ -337,6 +337,21 @@ a.folder:hover, .folder.f1 .tab:hover { transform: translateY(-6px); }
 .account-content .title-row { align-items: center; margin-bottom: 32px; }
 .account-content .title-row h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.035em; }
 .account-content .title-row .sub { max-width: 68ch; margin-top: 8px; }
+.pet-thumb, .pet-portrait, .photo-preview { border-radius: 50%; object-fit: cover; flex: none; }
+.pet-thumb { float: left; width: 42px; height: 42px; margin-right: 12px; }
+.pet-portrait { width: clamp(68px, 10vw, 104px); aspect-ratio: 1; }
+.photo-field { display: flex; align-items: center; gap: 16px; }
+.photo-controls { min-width: 0; flex: 1; }
+.photo-preview {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  width: clamp(64px, 12vw, 112px); aspect-ratio: 1; background: var(--mint); color: var(--pine);
+}
+.photo-preview svg { width: 36%; height: 36%; }
+.photo-preview img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 480px) {
+  .photo-field { flex-direction: column; align-items: stretch; }
+  .photo-preview { width: 88px; }
+}
 .copy-field { display: flex; gap: 8px; margin-bottom: 16px; }
 .copy-field input { flex: 1; min-width: 0; }
 .copy-field .btn { min-width: 106px; height: auto; }

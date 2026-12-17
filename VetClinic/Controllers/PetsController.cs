@@ -20,6 +20,13 @@ public class PetsController(IPetManager pets, UserManager<ApplicationUser> users
 
     public async Task<IActionResult> Index() => View(await pets.ListAsync(OwnerId));
 
+    [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Photo(int id)
+    {
+        var content = await pets.GetPhotoAsync(id, OwnerId);
+        return content is null ? NotFound() : File(content, "image/jpeg");
+    }
+
     public async Task<IActionResult> Details(int id)
     {
         var pet = await pets.FindAsync(id, OwnerId);
@@ -33,6 +40,7 @@ public class PetsController(IPetManager pets, UserManager<ApplicationUser> users
     public IActionResult Create() => View(new PetInput());
 
     [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(PetPhotoProcessor.MaxBytes + 1024 * 1024)]
     public async Task<IActionResult> Create(PetInput input)
     {
         if (ModelState.IsValid)
@@ -56,6 +64,7 @@ public class PetsController(IPetManager pets, UserManager<ApplicationUser> users
             return NotFound();
 
         ViewBag.Id = id;
+        ViewBag.HasPhoto = pet.Photo is not null;
         return View(new PetInput
         {
             Name = pet.Name,
@@ -67,6 +76,7 @@ public class PetsController(IPetManager pets, UserManager<ApplicationUser> users
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(PetPhotoProcessor.MaxBytes + 1024 * 1024)]
     public async Task<IActionResult> Edit(int id, PetInput input)
     {
         if (ModelState.IsValid)
@@ -82,6 +92,7 @@ public class PetsController(IPetManager pets, UserManager<ApplicationUser> users
             ModelState.AddModelError(string.Empty, result.Error!);
         }
         ViewBag.Id = id;
+        ViewBag.HasPhoto = await pets.GetPhotoAsync(id, OwnerId) is not null;
         return View(input);
     }
 

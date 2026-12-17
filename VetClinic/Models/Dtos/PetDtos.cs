@@ -6,6 +6,9 @@ namespace VetClinic.Models.Dtos;
 /// <summary>Evcil hayvan ekleme/güncelleme girdisi (üye formu ve REST API ortak).</summary>
 public class PetInput
 {
+    public IFormFile? Photo { get; set; }
+    public bool RemovePhoto { get; set; }
+
     [Required(ErrorMessage = "Ad zorunludur.")]
     [StringLength(50, ErrorMessage = "Ad en fazla {1} karakter olabilir.")]
     [Display(Name = "Adı")]
@@ -53,7 +56,7 @@ public class VaccinationInput
 }
 
 /// <summary>Üyenin hayvan listesindeki bir satır.</summary>
-public record PetRow(int Id, string Name, Species Species, string? Breed, DateOnly BirthDate, decimal WeightKg, int VaccineCount, DateOnly? NextDose);
+public record PetRow(int Id, string Name, Species Species, string? Breed, DateOnly BirthDate, decimal WeightKg, int VaccineCount, DateOnly? NextDose, bool HasPhoto);
 
 /// <summary>Sonraki aşı dozunun durumu.</summary>
 public enum DoseStatus { None, Later, Soon, Overdue }

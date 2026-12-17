@@ -38,11 +38,20 @@ public class Pet
     public decimal WeightKg { get; set; }
 
     [StringLength(260)]
-    public string? PhotoPath { get; set; } // İsteğe bağlı fotoğraf
+    public string? PhotoPath { get; set; } // Eski şemayla uyumluluk için korunur.
+    public PetPhoto? Photo { get; set; }
 
     public ICollection<VaccinationRecord> Vaccinations { get; set; } = new List<VaccinationRecord>();
 
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+}
+
+public class PetPhoto
+{
+    [Key]
+    public int PetId { get; set; }
+    public Pet Pet { get; set; } = null!;
+    public byte[] Content { get; set; } = [];
 }
 
 /// <summary>

@@ -14,6 +14,7 @@ namespace VetClinic.Services;
 public interface IPetManager
 {
     Task<List<PetRow>> ListAsync(string ownerId);
+    Task<byte[]?> GetPhotoAsync(int id, string ownerId);
     Task<Pet?> FindAsync(int id, string ownerId);
     Task<OperationResult<int>> CreateAsync(string ownerId, PetInput input);
     Task<OperationResult> UpdateAsync(int id, string ownerId, PetInput input);
@@ -40,6 +41,7 @@ public class PetManager(ApplicationDbContext db) : IPetManager
             .Select(p => new
             {
                 p.Id, p.Name, p.Species, p.Breed, p.BirthDate, p.WeightKg,
+                HasPhoto = p.Photo != null,
                 Count = p.Vaccinations.Count,
                 Doses = p.Vaccinations.Where(v => v.NextDoseDate != null).Select(v => v.NextDoseDate).ToList()
             })
@@ -47,13 +49,19 @@ public class PetManager(ApplicationDbContext db) : IPetManager
 
         // Listede gösterilen doz: kayıtlı sonraki doz tarihlerinin en erkeni
         return rows.Select(r => new PetRow(r.Id, r.Name, r.Species, r.Breed, r.BirthDate, r.WeightKg, r.Count,
-                r.Doses.Min()))
+                r.Doses.Min(), r.HasPhoto))
             .ToList();
     }
+
+    public Task<byte[]?> GetPhotoAsync(int id, string ownerId) =>
+        db.PetPhotos.Where(p => p.PetId == id && p.Pet.OwnerId == ownerId)
+            .Select(p => p.Content).SingleOrDefaultAsync();
 
     public Task<Pet?> FindAsync(int id, string ownerId) =>
         db.Pets
             .AsNoTracking()
+            .Include(p => p.Photo)
+            .AsSplitQuery()
             .Include(p => p.Vaccinations.OrderByDescending(v => v.DateGiven))
             .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
 
@@ -64,6 +72,9 @@ public class PetManager(ApplicationDbContext db) : IPetManager
             return OperationResult<int>.Fail(error);
 
         var pet = new Pet { OwnerId = ownerId };
+        var photoError = await ApplyPhotoAsync(pet, input);
+        if (photoError is not null)
+            return OperationResult<int>.Fail(photoError);
         Apply(pet, input);
         db.Pets.Add(pet);
         await db.SaveChangesAsync();
@@ -72,7 +83,7 @@ public class PetManager(ApplicationDbContext db) : IPetManager
 
     public async Task<OperationResult> UpdateAsync(int id, string ownerId, PetInput input)
     {
-        var pet = await db.Pets.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+        var pet = await db.Pets.Include(p => p.Photo).FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
         if (pet is null)
             return OperationResult.Missing(PetMissing);
 
@@ -80,9 +91,29 @@ public class PetManager(ApplicationDbContext db) : IPetManager
         if (error is not null)
             return OperationResult.Fail(error);
 
+        var photoError = await ApplyPhotoAsync(pet, input);
+        if (photoError is not null)
+            return OperationResult.Fail(photoError);
         Apply(pet, input);
         await db.SaveChangesAsync();
         return OperationResult.Ok();
+    }
+
+    private static async Task<string?> ApplyPhotoAsync(Pet pet, PetInput input)
+    {
+        if (input.RemovePhoto && input.Photo is not null)
+            return "Yeni fotoğraf seçerken kaldırma seçeneğini kapatın.";
+        if (input.RemovePhoto)
+            pet.Photo = null;
+        if (input.Photo is null)
+            return null;
+
+        var result = await PetPhotoProcessor.ProcessAsync(input.Photo);
+        if (!result.Succeeded)
+            return result.Error;
+        pet.Photo ??= new PetPhoto();
+        pet.Photo.Content = result.Value!;
+        return null;
     }
 
     public async Task<OperationResult> DeleteAsync(int id, string ownerId)

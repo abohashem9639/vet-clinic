@@ -96,6 +96,32 @@ $(function () {
     });
 });
 
+const photoInput = document.querySelector('.photo-field input[type=file]');
+if (photoInput) {
+    const preview = document.getElementById('pet-preview');
+    const original = preview.getAttribute('src');
+    const remove = document.getElementById('RemovePhoto');
+    let url;
+    function refreshPhoto() {
+        if (url) URL.revokeObjectURL(url);
+        const file = photoInput.files[0];
+        const tooLarge = file && file.size > Number(photoInput.dataset.maxBytes);
+        photoInput.setCustomValidity(tooLarge ? 'En fazla 5 MB boyutunda bir fotoğraf seçin.' : '');
+        url = file && !tooLarge ? URL.createObjectURL(file) : null;
+        preview.hidden = remove?.checked || !(url || original);
+        if (!preview.hidden) preview.src = url || original;
+        if (tooLarge) photoInput.reportValidity();
+    }
+    photoInput.addEventListener('change', () => {
+        if (remove && photoInput.files.length) remove.checked = false;
+        refreshPhoto();
+    });
+    remove?.addEventListener('change', () => {
+        if (remove.checked) photoInput.value = '';
+        refreshPhoto();
+    });
+}
+
 document.querySelectorAll('button[data-copy]').forEach(button => {
     const field = document.getElementById(button.dataset.copy);
     const status = document.getElementById('copy-status');

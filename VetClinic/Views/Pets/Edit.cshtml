@@ -11,7 +11,7 @@
     <h1>Bilgileri düzenle</h1>
 </div>
 
-<form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-wide">
+<form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" enctype="multipart/form-data" class="form-wide">
     <partial name="_PetForm" model="Model" />
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>

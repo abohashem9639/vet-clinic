@@ -9,9 +9,15 @@
     <a asp-action="Index">Hayvanlarım</a> @Icons.Get("chevron-right") <span>@pet.Name</span>
 </nav>
 <div class="title-row">
-    <div>
-        <h1>@pet.Name</h1>
-        <p class="sub">@pet.Species.ToDisplayName()@(pet.Breed is null ? "" : " · " + pet.Breed) · @PetText.Age(pet.BirthDate)</p>
+    <div class="d-flex align-items-center gap-3">
+        @if (pet.Photo is not null)
+        {
+            <img class="pet-portrait" src="@Url.Action("Photo", new { id = pet.Id })" alt="@pet.Name" />
+        }
+        <div>
+            <h1>@pet.Name</h1>
+            <p class="sub">@pet.Species.ToDisplayName()@(pet.Breed is null ? "" : " · " + pet.Breed) · @PetText.Age(pet.BirthDate)</p>
+        </div>
     </div>
     <div class="actions">
         <a asp-controller="Appointments" asp-action="Book" asp-route-petId="@pet.Id" class="btn btn-primary">@Icons.Get("calendar") Randevu al</a>

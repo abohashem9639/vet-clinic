@@ -14,6 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Veterinarian> Veterinarians => Set<Veterinarian>();
     public DbSet<VetAvailability> VetAvailabilities => Set<VetAvailability>();
     public DbSet<Pet> Pets => Set<Pet>();
+    public DbSet<PetPhoto> PetPhotos => Set<PetPhoto>();
     public DbSet<VaccinationRecord> VaccinationRecords => Set<VaccinationRecord>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 

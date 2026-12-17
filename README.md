@@ -59,6 +59,7 @@ erDiagram
     AspNetUsers ||--o| Veterinarians : "hekim profili"
     AspNetUsers ||--o{ Pets : "sahip"
     Pets ||--o{ VaccinationRecords : "aşı geçmişi"
+    Pets ||--o| PetPhotos : "profil fotoğrafı"
     Pets ||--o{ Appointments : "hasta"
     Veterinarians ||--o{ Appointments : "hekim"
     Services ||--o{ Appointments : "hizmet"
@@ -84,6 +85,10 @@ erDiagram
         string Name
         int Species
         date BirthDate
+    }
+    PetPhotos {
+        int PetId PK, FK
+        blob Content
     }
     VaccinationRecords {
         int Id PK
@@ -130,6 +135,16 @@ Yönetici, bekleyen talepleri ve klinik çalışma saatlerini aynı ekranda taki
 Yeni saatlerin dışında kalan bir hekim vardiyası veya devam eden ya da yaklaşan aktif bir randevu varsa sistem çakışmayı gösterir ve haftalık planı değiştirmez. Kaydedilen saatler klinik sitesinde ve hekimlerin çalışma planlarında kullanılır.
 
 ![Yönetici ekranında kliniğin haftalık açılış ve kapanış saatleri](docs/images/clinic-hours.png)
+
+### Üye · Hayvan profili ve fotoğrafı
+
+Üye, **Hayvanlarım → Yeni hayvan** veya **Düzenle** ekranında isteğe bağlı bir fotoğraf seçebilir. Kaydetmeden önce önizlemeyi görebilir. Fotoğrafı değiştirmek için yeni dosya seçmek, silmek için **Mevcut fotoğrafı kaldır** kutusunu işaretleyip kaydetmek yeterlidir. Diğer bilgileri düzenlemek fotoğrafı değiştirmez.
+
+![Zeytin’in fotoğrafı, profil bilgileri ve aşı geçmişi](docs/images/pet-photo.png)
+
+[PetPhotoProcessor](VetClinic/Services/PetPhotoProcessor.cs) dosya içeriğini SkiaSharp ile doğrular. JPG, PNG ve WebP kabul edilir. Dosya boyutu 5 MB, çözünürlük 20 megapiksel ve her kenar 8192 piksel ile sınırlıdır. Fotoğraf yönü düzeltilip en uzun kenarı en fazla 800 piksel olacak şekilde JPEG olarak yeniden kodlanır.
+
+İlk çalıştırmada `AddPetPhotos` migration'ı mevcut hayvan kayıtlarını değiştirmeden `PetPhotos` tablosunu ekler. Görsel yalnızca hayvanın sahibine `GET /Pets/Photo/{id}` üzerinden sunulur. Kayıt yoksa veya başka bir üyeye aitse yanıt HTTP 404 olur. Hayvan silindiğinde bağlı fotoğraf da silinir.
 
 ### Üye · Gün ve saat seçimi
 

@@ -42,6 +42,10 @@ else
             {
                 <tr>
                     <td class="cell-main">
+                        @if (p.HasPhoto)
+                        {
+                            <img class="pet-thumb" src="@Url.Action("Photo", new { id = p.Id })" alt="" loading="lazy" />
+                        }
                         <a class="name" asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
                         <span class="sub">@p.Species.ToDisplayName()@(p.Breed is null ? "" : " · " + p.Breed)</span>
                     </td>

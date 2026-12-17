@@ -15,7 +15,7 @@ namespace VetClinic.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -396,6 +396,20 @@ namespace VetClinic.Data.Migrations
                     b.ToTable("Pets");
                 });
 
+            modelBuilder.Entity("VetClinic.Models.Entities.PetPhoto", b =>
+                {
+                    b.Property<int>("PetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("PetId");
+
+                    b.ToTable("PetPhotos");
+                });
+
             modelBuilder.Entity("VetClinic.Models.Entities.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -666,6 +680,17 @@ namespace VetClinic.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("VetClinic.Models.Entities.PetPhoto", b =>
+                {
+                    b.HasOne("VetClinic.Models.Entities.Pet", "Pet")
+                        .WithOne("Photo")
+                        .HasForeignKey("VetClinic.Models.Entities.PetPhoto", "PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+                });
+
             modelBuilder.Entity("VetClinic.Models.Entities.VaccinationRecord", b =>
                 {
                     b.HasOne("VetClinic.Models.Entities.Pet", "Pet")
@@ -714,6 +739,8 @@ namespace VetClinic.Data.Migrations
             modelBuilder.Entity("VetClinic.Models.Entities.Pet", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("Photo");
 
                     b.Navigation("Vaccinations");
                 });

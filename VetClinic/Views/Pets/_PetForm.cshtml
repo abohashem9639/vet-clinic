@@ -2,6 +2,31 @@
 
 <div asp-validation-summary="ModelOnly" class="notice err" role="alert"></div>
 
+@{
+    var hasPhoto = ViewBag.HasPhoto is true;
+    var currentPhoto = hasPhoto ? Url.Action("Photo", new { id = ViewBag.Id }) : null;
+}
+<div class="photo-field mb-4">
+    <div class="photo-preview" aria-hidden="true">
+        @Icons.Get("paw")
+        <img id="pet-preview" src="@currentPhoto" alt="" hidden="@(!hasPhoto || Model.RemovePhoto)" />
+    </div>
+    <div class="photo-controls">
+        <label asp-for="Photo" class="form-label">Fotoğraf <span class="dash">(isteğe bağlı)</span></label>
+        <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control"
+               data-max-bytes="@PetPhotoProcessor.MaxBytes" aria-describedby="photo-help" />
+        <div id="photo-help" class="form-text">JPG, PNG veya WebP · En fazla 5 MB</div>
+        <span asp-validation-for="Photo"></span>
+        @if (hasPhoto)
+        {
+            <label class="form-check mt-2">
+                <input asp-for="RemovePhoto" class="form-check-input" />
+                <span class="form-check-label">Mevcut fotoğrafı kaldır</span>
+            </label>
+        }
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-sm-6">
         <label asp-for="Name" class="form-label"></label>
